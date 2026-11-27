@@ -1,0 +1,238 @@
+[
+  {
+    "run": "/home/yang/Chatgpt/灵巧手/R1-/outputs/leftward-review/run_20261127T124323_193393Z",
+    "physics_passed": false,
+    "failure": "InfeasiblePose: left unreachable: point=[0.3108610572333353, 0.04427014146342964, 0.8898605822427719], position_error_m=0.0018355, axis_error=0.050523",
+    "duration_s": 9.479999999999835,
+    "max_penetration_m": 0.0018226032580903465,
+    "max_mimic_error_rad": 0.004932799927517051,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "checks": [
+      {
+        "name": "initial_head_visibility",
+        "time": 0.6000000000000004,
+        "passed": true
+      },
+      {
+        "name": "left_five_finger_grip",
+        "time": 5.399999999999627,
+        "passed": true
+      },
+      {
+        "name": "left_lift_free_of_table",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_lifted_bottle",
+        "time": 7.899999999999352,
+        "passed": true
+      }
+    ],
+    "trace_fields": [
+      "time",
+      "stage",
+      "qpos",
+      "qvel",
+      "action",
+      "ctrl"
+    ]
+  },
+  {
+    "run": "/home/yang/Chatgpt/灵巧手/R1-/outputs/leftward-review/run_20261127T124436_641142Z",
+    "physics_passed": false,
+    "failure": "StageFailure: table_support_before_release",
+    "duration_s": 12.740000000000924,
+    "max_penetration_m": 0.0018226032580903465,
+    "max_mimic_error_rad": 0.004932799927517051,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "checks": [
+      {
+        "name": "initial_head_visibility",
+        "time": 0.6000000000000004,
+        "passed": true
+      },
+      {
+        "name": "left_five_finger_grip",
+        "time": 5.399999999999627,
+        "passed": true
+      },
+      {
+        "name": "left_lift_free_of_table",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_lifted_bottle",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "robot_leftward_motion",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_leftward_bottle",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "table_support_before_release",
+        "time": 12.740000000000924,
+        "passed": false
+      }
+    ],
+    "trace_fields": [
+      "time",
+      "stage",
+      "qpos",
+      "qvel",
+      "action",
+      "ctrl"
+    ]
+  },
+  {
+    "run": "/home/yang/Chatgpt/灵巧手/R1-/outputs/leftward-review/run_20261127T124526_268991Z",
+    "physics_passed": true,
+    "failure": null,
+    "duration_s": 18.660000000000537,
+    "max_penetration_m": 0.0018226032580903465,
+    "max_mimic_error_rad": 0.004932799927517051,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "checks": [
+      {
+        "name": "initial_head_visibility",
+        "time": 0.6000000000000004,
+        "passed": true
+      },
+      {
+        "name": "left_five_finger_grip",
+        "time": 5.399999999999627,
+        "passed": true
+      },
+      {
+        "name": "left_lift_free_of_table",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_lifted_bottle",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "robot_leftward_motion",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_leftward_bottle",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "table_support_before_release",
+        "time": 13.160000000001064,
+        "passed": true
+      },
+      {
+        "name": "final_upright_placement_without_hand_support",
+        "time": 18.660000000000537,
+        "passed": true
+      },
+      {
+        "name": "right_arm_and_hand_unused",
+        "time": 18.660000000000537,
+        "passed": true
+      }
+    ],
+    "trace_fields": [
+      "time",
+      "stage",
+      "qpos",
+      "qvel",
+      "action",
+      "ctrl"
+    ],
+    "independent_evaluation": {
+      "checks": [
+        {
+          "name": "five_finger_grasp",
+          "passed": true,
+          "time": 5.019999999999669
+        },
+        {
+          "name": "lifted_with_five_finger_support",
+          "passed": true,
+          "time": 6.939999999999458
+        },
+        {
+          "name": "carried_robot_left",
+          "passed": true,
+          "time": 9.579999999999869
+        },
+        {
+          "name": "table_support_after_carry",
+          "passed": true,
+          "time": 12.800000000000944
+        },
+        {
+          "name": "final_2s_stable_released_withdrawn",
+          "passed": true,
+          "time": 18.660000000000537
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "passed": true,
+          "time": 18.660000000000537
+        }
+      ],
+      "task_success": true,
+      "carry_direction": "robot_left",
+      "target_world_y_displacement_m": 0.05,
+      "final_xy_drift_m": 4.994698980727968e-05,
+      "initial_bottle_position_evaluation_only": [
+        0.313490382552,
+        0.0,
+        0.85
+      ],
+      "final_bottle_position_evaluation_only": [
+        0.30915436534640295,
+        0.05040918887576917,
+        0.8491100143214321
+      ],
+      "max_bottom_clearance_m": 0.030610424812239745,
+      "max_right_target_change": 0.0,
+      "criteria": "stage-independent events; 0.2 s sustained grip/lift/carry, 0.1 s table support, final 2 s stable; same geometric/force tolerances as teacher",
+      "withdrawal_criterion": "left mount to bottle center > 0.14 m, evaluation assumption"
+    }
+  }
+]

@@ -49,7 +49,8 @@ def preview(source, output, config_path=ROOT/'configs/scene.yaml'):
     if not all(identical.values()):
         raise ValueError('Correction changed physical arrays, camera center or FOV')
     trace = np.load(source/'trajectory.npz', allow_pickle=False)
-    wanted = ['initial_settle', 'five_finger_grip_hold', 'left_lift_hold', 'rightward_position_hold']
+    wanted = ['initial_settle', 'five_finger_grip_hold', 'left_lift_hold',
+              'rightward_position_hold', 'leftward_position_hold']
     poses = [(name, int(np.flatnonzero(trace['stage'] == name)[-1])) for name in wanted
              if np.any(trace['stage'] == name)]
     if not poses:

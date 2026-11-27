@@ -1,6 +1,7 @@
 """Evaluation-only physics metrics. This module never selects policy actions."""
 import mujoco
 import numpy as np
+from .task_motion import lateral_motion
 
 UNUSED = np.r_[np.arange(5, 10), np.arange(16, 22)]
 
@@ -9,6 +10,8 @@ class Evaluator:
     """Phase-independent events; never changes physics or action targets."""
     def __init__(self, scene, task):
         self.scene, self.task = scene, task
+        self.carry_direction, self.carry_dy, self.carry_tolerance = lateral_motion(task)
+        self.carry_event = f'carried_robot_{self.carry_direction}'
         self.initial = scene.data.xpos[scene.bottle_body].copy()
         self.initial[2] -= scene.metadata['config']['bottle']['spawn_clearance']
         self.events = {}
@@ -49,11 +52,11 @@ class Evaluator:
         lifted = (five and p[2]-self.initial[2] > .025 and clearance > .015
                   and table < .05 and axis[2] > task['validation']['minimum_upright_z'])
         self.event('lifted_with_five_finger_support', 'five_finger_grasp' in self.events and lifted, dt)
-        target = self.initial[:2]+[0., -task['motion']['rightward_distance']]
-        moved = abs(p[1]-target[1]) < task['validation']['rightward_tolerance_m'] and abs(p[0]-target[0]) < .02
-        self.event('carried_robot_right', 'lifted_with_five_finger_support' in self.events
+        target = self.initial[:2]+[0., self.carry_dy]
+        moved = abs(p[1]-target[1]) < self.carry_tolerance and abs(p[0]-target[0]) < .02
+        self.event(self.carry_event, 'lifted_with_five_finger_support' in self.events
                    and five and moved and clearance > .01 and axis[2] > task['validation']['minimum_upright_z'], dt)
-        self.event('table_support_after_carry', 'carried_robot_right' in self.events and table > .4*bottle['mass']*9.81
+        self.event('table_support_after_carry', self.carry_event in self.events and table > .4*bottle['mass']*9.81
                    and axis[2] > .98, dt, .1)
         radius, front = s.metadata['bottle_radius_m'], s.metadata['table_front_x']
         inside = front+radius < p[0] < front+table_cfg['length_x']-radius and abs(p[1])+radius < table_cfg['width_y']/2
@@ -75,12 +78,13 @@ class Evaluator:
         drift = float(max(np.linalg.norm(r['position'][:2]-tail[0]['position'][:2]) for r in tail)) if tail else None
         placed = bool(full_tail and all(r['stable'] for r in tail)
                       and drift < self.task['validation']['max_final_xy_drift_m'])
-        names = ['five_finger_grasp', 'lifted_with_five_finger_support', 'carried_robot_right', 'table_support_after_carry']
+        names = ['five_finger_grasp', 'lifted_with_five_finger_support', self.carry_event, 'table_support_after_carry']
         checks = [{'name': n, 'passed': n in self.events, 'time': self.events.get(n)} for n in names]
         checks += [{'name': 'final_2s_stable_released_withdrawn', 'passed': placed, 'time': float(self.scene.data.time)},
                    {'name': 'right_arm_and_hand_unused', 'passed': self.max_right_change < 1e-12 and self.max_right_force < .05,
                     'time': float(self.scene.data.time)}]
         return {'checks': checks, 'task_success': all(c['passed'] for c in checks),
+                'carry_direction': f'robot_{self.carry_direction}', 'target_world_y_displacement_m': self.carry_dy,
                 'final_xy_drift_m': drift, 'initial_bottle_position_evaluation_only': self.initial.tolist(),
                 'final_bottle_position_evaluation_only': self.history[-1]['position'].tolist() if self.history else None,
                 'max_bottom_clearance_m': max((r['clearance'] for r in self.history), default=0.),

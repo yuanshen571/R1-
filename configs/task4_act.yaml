@@ -29,6 +29,6 @@ rollout:
   seed: 20261128
   control_dt: 0.02
   query_every: 2
-  duration_s: 18.2
+  duration_s: 18.2  # historical robot-right run; revise with new leftward dataset before future training
   video_fps: 25
   # First release: no temporal ensemble, residual, teacher fallback or tactile input.

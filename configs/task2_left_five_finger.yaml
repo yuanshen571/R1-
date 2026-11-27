@@ -14,11 +14,13 @@ grasp:
   closed: [0.27, 0.773, 0.48, 0.51, 0.48, 0.43]
 motion:
   lift_height: 0.04              # provisional 4 cm lift, not a user measurement
-  rightward_distance: 0.05       # robot-right = world -Y
+  lateral_direction: left       # robot-left = world +Y; not image-left
+  lateral_distance: 0.05
   lift_hand_y_axis: [0.0, -0.3, -1.0]
-  carry_hand_y_axis: [0.0, -0.15, -1.0]
+  carry_hand_y_axis: [0.0, -0.3, -1.0]  # keep lift tilt during robot-left carry; old -0.15 reaches wrist limit
   withdraw_delta: [0.0, 0.16, 0.0]
   support_timeout: 3.0
+  support_dwell_s: 0.3          # sustained table support before opening, not a single contact sample
 validation:
   initial_visibility_min: 0.60
   minimum_finger_force_N: 0.15
@@ -26,7 +28,7 @@ validation:
   minimum_upright_z: 0.94
   max_hold_drift_m: 0.01
   max_final_xy_drift_m: 0.005
-  rightward_tolerance_m: 0.012
+  lateral_tolerance_m: 0.012
   final_target_tolerance_m: 0.02
 video:
   fps: 25

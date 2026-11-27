@@ -73,6 +73,9 @@ class VisionTeacher(LeftPickTeacher):
         keys = ['time', 'stage', 'qpos', 'qvel', 'action', 'ctrl']
         np.savez_compressed(self.out/'trajectory.npz', **{k: np.asarray([r[k] for r in self.rows]) for k in keys})
         result = {'task': '003_vision_only_demonstrations', 'physics_passed': bool(passed),
+                  'carry_direction': f'robot_{self.carry_direction}',
+                  'requested_lateral_distance_m': abs(self.carry_dy),
+                  'target_world_y_displacement_m': self.carry_dy,
                   'failure': failure, 'last_stage': self.stage,
                   'human_accepted': False, 'dataset_eligible': False,
                   'checks': [{k: row[k] for k in ['name', 'time', 'passed']} for row in self.checks],
