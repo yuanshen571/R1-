@@ -4,7 +4,7 @@ max_attempts: 300
 seed: 20261127
 task_config: configs/task2_left_five_finger.yaml
 scene_config: configs/scene.yaml
-position_range_m: [0.003, 0.005]  # +/- X 3 mm, Y 5 mm; all 8 boundary probes passed unchanged gates
+position_range_m: [0.003, 0.005]  # historical 15-cm batch range; do not launch new collection before 12-cm revalidation
 image_fps: 25
 state_hz: 50
 image_width: 640

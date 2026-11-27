@@ -2,7 +2,7 @@ task_id: 002_revised_left_five_finger_pick_place
 control_dt: 0.02
 noslip_iterations: 3
 scene:
-  bottle_y: 0.0                  # robot sagittal midline; keep the 15 cm table-edge distance
+  bottle_y: 0.0                  # robot sagittal midline; center 12 cm from edge in scene.yaml
   right_arm_home: [0.0, -0.65, 0.0, -0.3, 0.0]
 grasp:
   left_offset_in_hand: [0.0514, 0.002, 0.0899]

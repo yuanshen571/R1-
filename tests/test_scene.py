@@ -39,6 +39,25 @@ def test_wrist_optical_axes_look_from_wrist_toward_fingers(scene):
         np.testing.assert_allclose(scene.model.cam_pos[cid], expected, atol=1e-12)
 
 
+def test_head_pitch_and_center_to_table_edge(scene, tmp_path):
+    import yaml
+    scene.reset()
+    cid = mujoco.mj_name2id(scene.model, mujoco.mjtObj.mjOBJ_CAMERA, 'head_preview')
+    bid = int(scene.model.cam_bodyid[cid])
+    rotation = scene.data.xmat[bid].reshape(3, 3).T@scene.data.cam_xmat[cid].reshape(3, 3)
+    angle = np.deg2rad(55)
+    np.testing.assert_allclose(-rotation[:, 2], [np.cos(angle), 0, -np.sin(angle)], atol=1e-10)
+    assert scene.metadata['bottle_initial_pos'][0]-scene.metadata['table_front_x'] == pytest.approx(.12)
+    # Saved configurations without the new option retain the exact old 30-degree pose.
+    config = scene.metadata['config'].copy()
+    config['cameras'] = dict(config['cameras']); config['cameras'].pop('head_pitch_down_deg')
+    path = tmp_path/'historical.yaml'; path.write_text(yaml.safe_dump(config))
+    old = Scene(build(path, tmp_path/'historical')[0])
+    old_cid = mujoco.mj_name2id(old.model, mujoco.mjtObj.mjOBJ_CAMERA, 'head_preview')
+    forward = -old.data.cam_xmat[old_cid].reshape(3, 3)[:, 2]
+    assert np.rad2deg(np.arctan2(-forward[2], np.linalg.norm(forward[:2]))) == pytest.approx(30., abs=1e-6)
+
+
 def test_bottle_settles_on_table_and_contact_is_not_fabricated(scene):
     scene.reset()
     start = scene.data.xpos[scene.bottle_body].copy()

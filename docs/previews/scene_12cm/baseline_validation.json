@@ -1,0 +1,65 @@
+{
+  "physics_passed": true,
+  "max_penetration_m": 0.0018226032580903465,
+  "max_mimic_error_rad": 0.005085361692352186,
+  "duration_s": 18.20000000000079,
+  "checks": [
+    {
+      "name": "initial_head_visibility",
+      "time": 0.6000000000000004,
+      "passed": true
+    },
+    {
+      "name": "left_five_finger_grip",
+      "time": 5.399999999999627,
+      "passed": true
+    },
+    {
+      "name": "left_lift_free_of_table",
+      "time": 7.899999999999352,
+      "passed": true
+    },
+    {
+      "name": "five_fingers_support_lifted_bottle",
+      "time": 7.899999999999352,
+      "passed": true
+    },
+    {
+      "name": "robot_rightward_motion",
+      "time": 10.400000000000142,
+      "passed": true
+    },
+    {
+      "name": "five_fingers_support_rightward_bottle",
+      "time": 10.400000000000142,
+      "passed": true
+    },
+    {
+      "name": "table_support_before_release",
+      "time": 12.70000000000091,
+      "passed": true
+    },
+    {
+      "name": "final_upright_placement_without_hand_support",
+      "time": 18.20000000000079,
+      "passed": true
+    },
+    {
+      "name": "right_arm_and_hand_unused",
+      "time": 18.20000000000079,
+      "passed": true
+    }
+  ],
+  "bottle_center_to_near_edge_m": 0.12,
+  "bottle_near_surface_to_near_edge_m": 0.08816901138162092,
+  "bottle_center_forward_of_measured_robot_front_m": 0.21,
+  "head_pitch_down_deg": 55,
+  "scope": "One local teacher physics check and same-state optical preview; no collection/training",
+  "new_fixed_home": [
+    0.07024459990089119,
+    -0.13690956247544175,
+    0.3096396694510659,
+    -0.10670696119581614,
+    -1.4621298005805485
+  ]
+}

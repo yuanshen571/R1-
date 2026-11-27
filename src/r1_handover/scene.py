@@ -236,7 +236,16 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
     head = named(world, "body", "torso_link")
     torso_id = mujoco.mj_name2id(temporary,mujoco.mjtObj.mjOBJ_BODY,'torso_link')
     preview_pos = [max(head_fronts)-data.xpos[torso_id,0]+config['cameras']['head_front_clearance'],0,max(head_tops)-data.xpos[torso_id,2]-config['cameras']['head_top_offset']]
-    element(head, "camera", name="head_preview", pos=fmt(preview_pos), xyaxes="0 -1 0 0.5 0 0.8660254", fovy=config['cameras']['preview_fovy'])
+    if 'head_pitch_down_deg' in config['cameras']:
+        pitch = float(config['cameras']['head_pitch_down_deg'])
+        if not np.isfinite(pitch) or not 0 <= pitch < 90:
+            raise ValueError('Head camera downward pitch must be finite and in [0,90) degrees')
+        radians = np.deg2rad(pitch)
+        head_axes = fmt([0, -1, 0, np.sin(radians), 0, np.cos(radians)])
+    else:
+        # Exact historical pose for saved configurations, not the new default.
+        head_axes = '0 -1 0 0.5 0 0.8660254'
+    element(head, "camera", name="head_preview", pos=fmt(preview_pos), xyaxes=head_axes, fovy=config['cameras']['preview_fovy'])
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir/'scene.xml'
     ET.indent(scene)

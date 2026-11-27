@@ -1,0 +1,76 @@
+{
+  "center_to_near_edge_m": 0.12,
+  "candidate_offsets_xy_m": [
+    0.02,
+    0.02
+  ],
+  "probe_count": 8,
+  "passed": 3,
+  "new_collection_range_approved": false,
+  "results": [
+    {
+      "offset_xy_m": [
+        0.02,
+        0.02
+      ],
+      "physics_passed": false,
+      "failure": "StageFailure: table_support_before_release"
+    },
+    {
+      "offset_xy_m": [
+        -0.02,
+        -0.02
+      ],
+      "physics_passed": true,
+      "failure": null
+    },
+    {
+      "offset_xy_m": [
+        0.02,
+        -0.02
+      ],
+      "physics_passed": false,
+      "failure": "StageFailure: final_upright_placement_without_hand_support"
+    },
+    {
+      "offset_xy_m": [
+        -0.02,
+        0.02
+      ],
+      "physics_passed": false,
+      "failure": "StageFailure: table_support_before_release"
+    },
+    {
+      "offset_xy_m": [
+        0.02,
+        0.0
+      ],
+      "physics_passed": true,
+      "failure": null
+    },
+    {
+      "offset_xy_m": [
+        -0.02,
+        0.0
+      ],
+      "physics_passed": false,
+      "failure": "StageFailure: table_support_before_release"
+    },
+    {
+      "offset_xy_m": [
+        0.0,
+        0.02
+      ],
+      "physics_passed": false,
+      "failure": "StageFailure: table_support_before_release"
+    },
+    {
+      "offset_xy_m": [
+        0.0,
+        -0.02
+      ],
+      "physics_passed": true,
+      "failure": null
+    }
+  ]
+}

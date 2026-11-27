@@ -31,7 +31,7 @@ bottle:
   circumference: 0.20
   mass: 0.12                    # provisional: user reported "a little over 100 grams"
   x: null                       # derive from table front edge
-  edge_distance: 0.15
+  edge_distance: 0.12             # updated by user: bottle CENTER to robot-side tabletop edge
   y: 0.2265                     # conditional estimate from 0.33 diagonal and 0.24 fore-aft distance
   friction: [0.6, 0.005, 0.0001]
   spawn_clearance: 0.002
@@ -42,6 +42,7 @@ simulation:
 cameras:
   # Preview pinhole cameras ONLY. They do not reproduce R1 fisheye optics or actual calibration.
   preview_fovy: 80
+  head_pitch_down_deg: 55        # simulation preview estimate; original was 30 deg
   wrist_fovy: 70
   # Relative to O6 hand-base origin, NOT robot/world coordinates:
   # +X palm outward, +Z wrist->fingers; left thumb is on -Y side.
