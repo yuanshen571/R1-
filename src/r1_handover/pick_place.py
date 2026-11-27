@@ -103,7 +103,15 @@ class LeftPickTeacher(Teacher):
                      bottle_bottom_clearance_m=self.bottom_clearance(), table_force_N=table, hold_drift_m=float(drift))
         self.check_five_grip('five_fingers_support_lifted_bottle')
         carry_start = self.bottle.copy()
-        destination = high+[0, self.carry_dy, 0]
+        # The robot-left edge of the 2 cm disk sits at the arm's reach limit for
+        # the five-axis wrist: a flat carry at lift height is IK-infeasible there.
+        # Lowering the carry point slightly keeps the 5 cm lateral task, the
+        # five-finger grip and the bottle clear of the table while restoring a
+        # feasible wrist pose (see docs/PREFLIGHT_CARRY_IK_FIX.md).
+        drop = float(motion.get('carry_drop_m', 0.0))
+        if not 0.0 <= drop < motion['lift_height']:
+            raise StageFailure(f'Invalid carry_drop_m {drop}')
+        destination = high+[0, self.carry_dy, -drop]
         direction = self.carry_direction
         self.move('left', destination, 2., f'carry_robot_{direction}_{abs(self.carry_dy)*100:g}cm',
                   offset=center_offset, axis=motion['carry_hand_y_axis'])

@@ -16,6 +16,7 @@ motion:
   lift_height: 0.04              # provisional 4 cm lift, not a user measurement
   lateral_direction: left       # robot-left = world +Y; not image-left
   lateral_distance: 0.05
+  carry_drop_m: 0.006           # 6 mm below the lift point so the 5-axis wrist stays feasible at the disk's robot-left edge
   lift_hand_y_axis: [0.0, -0.3, -1.0]
   carry_hand_y_axis: [0.0, -0.3, -1.0]  # keep lift tilt during robot-left carry; old -0.15 reaches wrist limit
   withdraw_delta: [0.0, 0.16, 0.0]
