@@ -49,6 +49,15 @@ class Scene:
                 values[i] = (values[i] - lo)/(hi-lo)
         return values
 
+    def set_compensated_action(self, action):
+        """Same bounded arm bias feedforward used by the demonstration teacher."""
+        self.set_action(action)
+        for k, aid in enumerate(self.actuator_ids[:10]):
+            dof = self.model.jnt_dofadr[self.joint_ids[k]]
+            gain = self.model.actuator_gainprm[aid, 0]
+            value = self.data.ctrl[aid]+self.data.qfrc_bias[dof]/gain
+            self.data.ctrl[aid] = np.clip(value, *self.model.actuator_ctrlrange[aid])
+
     def step(self, seconds):
         for _ in range(round(seconds/self.model.opt.timestep)):
             mujoco.mj_step(self.model, self.data)

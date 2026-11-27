@@ -1,0 +1,64 @@
+{
+  "validation_scope": "LOCAL CPU ONLY; three previously validated episodes, not server 100-episode training",
+  "torch": "2.9.1+cpu",
+  "production_model": true,
+  "trainable_parameters": 83891851,
+  "updates_completed": 2,
+  "source_shape": [
+    4,
+    602,
+    512
+  ],
+  "action_shape": [
+    4,
+    50,
+    11
+  ],
+  "source_hashes_match": true,
+  "resume_complete_did_not_repeat_updates": true,
+  "checkpoint_bytes": 1007222827,
+  "metrics": [
+    {
+      "step": 1,
+      "loss": 76.62959289550781,
+      "l1": 0.943043053150177,
+      "kl": 7.568654537200928,
+      "gradient_norm": 1042.3843994140625,
+      "elapsed_this_session_s": 4.868631858997105,
+      "source_shape": [
+        4,
+        602,
+        512
+      ],
+      "cuda_peak_allocated_bytes": 0,
+      "training_z0_l1": 2.364833176136017
+    },
+    {
+      "step": 2,
+      "loss": 34.242698669433594,
+      "l1": 1.9465241432189941,
+      "kl": 3.229617118835449,
+      "gradient_norm": 617.7069702148438,
+      "elapsed_this_session_s": 10.873961489996873,
+      "source_shape": [
+        4,
+        602,
+        512
+      ],
+      "cuda_peak_allocated_bytes": 0,
+      "training_z0_l1": 1.7578827142715454
+    }
+  ],
+  "status": {
+    "status": "smoke_complete",
+    "step": 2,
+    "selected_checkpoint": "final.pt",
+    "selection": "predeclared final update, not selected using rollout results",
+    "training_episodes": 3,
+    "validation_episodes": 0,
+    "test_episodes": 0,
+    "task_success_not_yet_evaluated": true
+  },
+  "pretrained_resnet_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "local_output": "/home/yang/Chatgpt/\u7075\u5de7\u624b/R1-/outputs/task4-release-local/smoke_20261127T100404_295866Z"
+}

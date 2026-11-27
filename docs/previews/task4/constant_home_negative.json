@@ -1,0 +1,109 @@
+{
+  "definition": "Explicitly constructed constant-home head; NOT a trained-task result",
+  "result": {
+    "checks": [
+      {
+        "name": "five_finger_grasp",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "lifted_with_five_finger_support",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "carried_robot_right",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "table_support_after_carry",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "final_2s_stable_released_withdrawn",
+        "passed": false,
+        "time": 18.2
+      },
+      {
+        "name": "right_arm_and_hand_unused",
+        "passed": true,
+        "time": 18.2
+      }
+    ],
+    "task_success": false,
+    "final_xy_drift_m": 2.6195555325787066e-05,
+    "initial_bottle_position_evaluation_only": [
+      0.345934436295,
+      0.00176019170953,
+      0.85
+    ],
+    "final_bottle_position_evaluation_only": [
+      0.34592574756577316,
+      0.0017481441153662594,
+      0.8491042836466278
+    ],
+    "max_bottom_clearance_m": -0.0001581999999997752,
+    "max_right_target_change": 0.0,
+    "criteria": "stage-independent events; 0.2 s sustained grip/lift/carry, 0.1 s table support, final 2 s stable; same geometric/force tolerances as teacher",
+    "withdrawal_criterion": "left mount to bottle center > 0.14 m, evaluation assumption",
+    "run_kind": "policy_rollout",
+    "physics_passed": true,
+    "failure": null,
+    "duration_s": 18.20000000000079,
+    "requested_duration_s": 18.2,
+    "wall_time_s": 143.6574262159993,
+    "max_penetration_m": 0.0018310705198723164,
+    "max_mimic_error_rad": 0.0006412800745650058,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "clipped_action_values": 910,
+    "max_action_clipping_native_units": 2.9802322387695312e-08,
+    "human_review_required": true,
+    "diagnostic_smoke": true,
+    "real_time_performance_not_established": true,
+    "videos_completed": true
+  },
+  "video_decode": {
+    "overview.mp4": {
+      "frames_decoded": 456,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 456,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 456,
+      "fps": 25.0,
+      "size": [
+        1280,
+        480
+      ]
+    }
+  },
+  "control_states": 911,
+  "policy_observations": 455,
+  "input_views": [
+    "head",
+    "left_wrist"
+  ]
+}

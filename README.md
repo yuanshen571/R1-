@@ -2,14 +2,26 @@
 
 **当前任务二已修订：绿色瓶子放在机器人正前方中线，左手五指抓握、抬起，向机器人右侧移动约 5 cm，再放下。右手不参与。** 旧双手交接任务已取消，历史代码和结果保留。
 
-用户已确认任务二录像可以使用。当前最新入口是 **[任务单 003：100 条无触觉示例](docs/EXECUTOR_TASK_003.md)**，数据格式见 [采集规格](docs/DATASET_SPEC.md)。沿用已通过动作，准备三路 RGB 25 fps、左侧 11 维状态/动作 50 Hz 的仿真示例；不加入触觉训练观测、不训练 ACT、不部署实机。服务器仍交给执行 AI 运行。
+用户已确认服务器100条示例的技术复核和人工审核通过。当前最新入口是 **[任务单 004：全部100条训练ACT，独立运行一次并留录像](docs/EXECUTOR_TASK_004.md)**，方案见 [ACT训练说明](docs/ACT_TRAINING.md)。输入仅头部、左腕两路RGB和左侧11维实际关节位置；不加入右腕图像或触觉。100条全部训练，不保留验证/测试集；这是一次效果检查，不是独立测试集成功率。服务器仍由执行AI运行，本机检查见 [任务四本机验证](docs/LOCAL_VALIDATION_TASK4.md)。
+
+```bash
+cd /home/yang/ACT/R1-
+bash scripts/setup_training.sh cuda
+bash scripts/task4.sh approve --help
+bash scripts/task4.sh train --help
+bash scripts/task4.sh rollout --help
+```
+
+用户已明确批准全部100条，任务四生成绑定SHA256的独立训练索引，不改写原始采集数据。正式模型602个512维token，动作块50步，每次执行2步后重新观察；默认10000次更新，完成后用final.pt在新建的同配置仿真实例运行一次，保留完整录像、曲线和失败结果。不连接实体机器人。
+
+历史 **[任务单 003：100条采集](docs/EXECUTOR_TASK_003.md)**、[数据格式](docs/DATASET_SPEC.md)继续保留：
 
 ```bash
 cd /home/yang/ACT/R1-
 MUJOCO_GL=egl bash scripts/task3.sh
 ```
 
-任务三每次新建 `/home/yang/ACT/outputs/r1-handover/phase3-vision/batch_<UTC时间戳>/`。目标 100 条物理、数据与录像检查通过的候选示例；整条划分 80/10/10，人工审核前不自动作为训练集。首批瓶子初始位置在基准点附近前后 ±3 mm、左右 ±5 mm 变化，手臂初始姿态固定；这是局部范围的学习基线，不声称覆盖厘米级摆放误差。较大范围的边界测试有不可达，结果保留。失败不计入 100 条，保留诊断；支持原批次断点续采。无需增加依赖或新建环境。
+任务三每次新建 `/home/yang/ACT/outputs/r1-handover/phase3-vision/batch_<UTC时间戳>/`。历史采集按整条划分80/10/10；用户之后取消此划分，任务四全部训练。首批瓶子初始位置前后±3mm、左右±5mm变化，home固定，是局部学习基线。较大范围有不可达，结果保留。采集失败不计入100条，支持原版本断点续采；已完成批次不使用任务四新源码恢复采集。
 
 [任务单 002 修订版](docs/EXECUTOR_TASK_002.md)仍用于单次动作检查。动作、握法方向、坐标与暂定参数见 [新版设计说明](docs/TASK2_LEFT_FIVE_FINGER.md)。
 
@@ -36,7 +48,7 @@ MUJOCO_GL=egl bash scripts/task2.sh
 - Python 3.11；依赖由 `pyproject.toml` 和 `uv.lock` 统一管理。
 - 服务器唯一共享环境：`/home/yang/ACT/envs/r1-shared`。兼容实验继续调用它，不为每个实验新建环境。
 - `scripts/setup.sh` 对无项目标记的已有环境会停止，不清空目录；增量同步保留已有其他包。
-- 新版不新增依赖。原有 `imageio-ffmpeg` 负责 MP4 编码，MuJoCo 版本仍为 3.3.7。
+- 任务四增加锁定的PyTorch2.9.1/torchvision0.24.1配套依赖，服务器选择官方CUDA12.6源，本机CPU检查选择CPU源；两个extra不能同时选。仍复用同一共享环境，不改MuJoCo3.3.7。ResNet-18权重缓存在ACT目录内。
 - 本机验证环境与服务器环境相互独立；不会把依赖安装到系统 Python。
 
 ## 模型和限制

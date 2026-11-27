@@ -71,7 +71,10 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
     old_state = (scene.data.qpos.copy(), scene.data.qvel.copy(), scene.data.ctrl.copy(), float(scene.data.time))
     completed = False
     try:
-        sizes = [cfg['overview_size'], cfg['detail_size'], [1280, 960]]
+        observation_cameras = cfg.get('observation_cameras', ['head_preview', 'left_wrist_preview', 'right_wrist_preview'])
+        if len(observation_cameras) not in (2, 3):
+            raise ValueError('Review export supports two or three observation cameras')
+        sizes = [cfg['overview_size'], cfg['detail_size'], [1280, 480 if len(observation_cameras) == 2 else 960]]
         files = ['overview.mp4', cfg.get('detail_filename', 'handover_closeup.mp4'), 'observations.mp4']
         for name, size in zip(files, sizes, strict=True):
             writer = imageio_ffmpeg.write_frames(str(video_out/name), size, fps=fps,
@@ -97,7 +100,10 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
             scene.data.time = times[i]
             mujoco.mj_forward(scene.model, scene.data)
             title = f"t={times[i]:.2f}s   {trace['stage'][i]}"
-            state = 'PHYSICS PASS - HUMAN REVIEW PENDING' if summary['physics_passed'] else 'FAILED RUN - NOT A DEMONSTRATION'
+            if summary.get('run_kind') == 'policy_rollout':
+                state = 'ACT POLICY: TASK SUCCESS' if summary['task_success'] else 'ACT POLICY: TASK NOT COMPLETED'
+            else:
+                state = 'PHYSICS PASS - HUMAN REVIEW PENDING' if summary['physics_passed'] else 'FAILED RUN - NOT A DEMONSTRATION'
             wide.update_scene(scene.data, camera=camera)
             wide_frame = labelled(wide.render(), [title, state])
             writers[0].send(wide_frame)
@@ -110,10 +116,18 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
             if not (stills/f'{phase}_detail.png').exists():
                 Image.fromarray(detail_frame).save(stills/f'{phase}_detail.png')
                 Image.fromarray(wide_frame).save(stills/f'{phase}_overview.png')
+            if summary.get('run_kind') == 'policy_rollout' and n % max(1, round(fps*2)) == 0:
+                Image.fromarray(detail_frame).save(stills/f't_{times[i]:06.2f}_detail.png')
+                Image.fromarray(wide_frame).save(stills/f't_{times[i]:06.2f}_overview.png')
             tiles = []
-            for name in ['head_preview', 'left_wrist_preview', 'right_wrist_preview']:
+            for name in observation_cameras:
                 obs.update_scene(scene.data, camera=name)
                 tiles.append(labelled(obs.render(), [title, name+' / uncalibrated']))
+            if len(observation_cameras) == 2:
+                writers[2].send(np.concatenate(tiles, axis=1))
+                if n % max(1, fps*5) == 0:
+                    print(f'Video: {n}/{len(indices)} frames', flush=True)
+                continue
             tile = np.zeros((480, 640, 3), dtype=np.uint8)
             if 'hand_normal_force_N' in trace:
                 forces = trace['hand_normal_force_N'][i]

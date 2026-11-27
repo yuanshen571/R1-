@@ -1,0 +1,5 @@
+{
+  "formal_approval_rejects_three_episode_fixture": "Exactly 100 successful episodes required outside explicit local checks",
+  "formal_training_rejects_local_fixture": "Local fixture cannot be used for formal training",
+  "formal_rollout_rejects_smoke_checkpoint": "Smoke checkpoint cannot be presented as trained policy; explicit diagnostic mode required"
+}

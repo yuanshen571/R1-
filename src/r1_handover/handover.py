@@ -93,12 +93,9 @@ class Teacher:
                           'contact_band_z_m': bands, 'contacts': contact['contacts']})
 
     def tick(self):
-        self.scene.set_action(self.action)
         # Model-based arm bias feedforward acts through the original bounded actuators.
         # Actual compensated ctrl and requested targets are both recorded.
-        for k, aid in enumerate(self.scene.actuator_ids[:10]):
-            value = self.d.ctrl[aid]+self.d.qfrc_bias[self.arm_dofs[k]]/self.gains[k]
-            self.d.ctrl[aid] = np.clip(value, *self.m.actuator_ctrlrange[aid])
+        self.scene.set_compensated_action(self.action)
         try:
             for _ in range(self.substeps):
                 mujoco.mj_step(self.m, self.d)

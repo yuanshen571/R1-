@@ -25,6 +25,17 @@ def test_midline_scene_and_ik_does_not_move_world(tmp_path, cfg):
     ik.solve([scene.metadata['bottle_initial_pos'][0], 0, .85], axis=[0, 0, -1])
     assert np.array_equal(scene.data.qpos, before)
 
+    # Policy and teacher must use precisely the same bounded feedforward adapter.
+    action = scene.get_action()
+    scene.set_action(action)
+    expected = scene.data.ctrl.copy()
+    for k, aid in enumerate(scene.actuator_ids[:10]):
+        dof = scene.model.jnt_dofadr[scene.joint_ids[k]]
+        expected[aid] = np.clip(expected[aid]+scene.data.qfrc_bias[dof]/scene.model.actuator_gainprm[aid, 0],
+                                *scene.model.actuator_ctrlrange[aid])
+    scene.set_compensated_action(action)
+    assert np.array_equal(scene.data.ctrl, expected)
+
 
 def test_left_five_finger_pick_rightward_move_and_place(tmp_path, cfg):
     scene = prepare(ROOT/'configs/scene.yaml', cfg, tmp_path)
@@ -43,6 +54,20 @@ def test_left_five_finger_pick_rightward_move_and_place(tmp_path, cfg):
     assert move['displacement_world_m'][1] == pytest.approx(-.05, abs=.012)
     assert teacher.bottle_axis[2] > .98
     assert np.asarray(scene.contacts()['hand_normal_force_N']).sum() == 0
+    # New phase-independent evaluator must accept a known valid physical run.
+    # Replay is ONLY a scoring test, never used by the autonomous controller.
+    import mujoco
+    from r1_handover.act_evaluation import Evaluator
+    first = teacher.rows[0]
+    scene.data.qpos[:], scene.data.qvel[:], scene.data.ctrl[:], scene.data.time = first['qpos'], first['qvel'], first['ctrl'], first['time']
+    mujoco.mj_forward(scene.model, scene.data)
+    evaluation = Evaluator(scene, cfg)
+    for row in teacher.rows[1:]:
+        scene.data.qpos[:], scene.data.qvel[:], scene.data.ctrl[:], scene.data.time = row['qpos'], row['qvel'], row['ctrl'], row['time']
+        mujoco.mj_forward(scene.model, scene.data)
+        evaluation.observe(row['action'], cfg['control_dt'])
+    scored = evaluation.summary(teacher.rows[-1]['time'])
+    assert scored['task_success'], scored
 
 
 def test_four_fingers_cannot_be_accepted_as_five(tmp_path, cfg):
