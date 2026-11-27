@@ -1,0 +1,121 @@
+{
+  "source_run": "/home/yang/Chatgpt/\u7075\u5de7\u624b/R1-/outputs/task3-final-local/batch_20261127T074757_209830Z/episodes/episode_0000",
+  "preview_only": true,
+  "no_physics_steps": true,
+  "no_dataset_or_checkpoint_modified": true,
+  "reference_photo_is_right_hand": true,
+  "roll_extrinsics_and_fov_not_calibrated": true,
+  "cameras": {
+    "left": {
+      "position_in_hand_m": [
+        0.03,
+        -0.012,
+        -0.012
+      ],
+      "forward_in_hand": [
+        -1.7622745405537e-17,
+        -2.4638734055080466e-17,
+        1.0000000000000007
+      ],
+      "image_up_in_hand": [
+        -3.6431100093307436e-17,
+        -1.0000000000000007,
+        2.4638734055080466e-17
+      ],
+      "source_xyaxes": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "new_xyaxes": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0
+      ]
+    },
+    "right": {
+      "position_in_hand_m": [
+        0.03,
+        0.012,
+        -0.012
+      ],
+      "forward_in_hand": [
+        6.658649491187264e-17,
+        -4.774341391660278e-17,
+        1.0000000000000013
+      ],
+      "image_up_in_hand": [
+        2.5140447231145523e-17,
+        1.000000000000001,
+        -3.0946057742470855e-17
+      ],
+      "source_xyaxes": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "new_xyaxes": [
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "physical_and_position_arrays_equal": {
+    "body_pos": true,
+    "body_quat": true,
+    "body_mass": true,
+    "body_inertia": true,
+    "geom_bodyid": true,
+    "geom_pos": true,
+    "geom_quat": true,
+    "geom_size": true,
+    "geom_contype": true,
+    "geom_conaffinity": true,
+    "geom_friction": true,
+    "jnt_pos": true,
+    "jnt_axis": true,
+    "jnt_range": true,
+    "dof_damping": true,
+    "actuator_gainprm": true,
+    "actuator_biasprm": true,
+    "actuator_ctrlrange": true,
+    "actuator_forcerange": true,
+    "eq_data": true,
+    "qpos0": true,
+    "cam_pos": true,
+    "cam_bodyid": true,
+    "cam_fovy": true
+  },
+  "head_image_unchanged": true,
+  "stages": [
+    {
+      "stage": "initial_settle",
+      "source_time": 0.6000000000000004
+    },
+    {
+      "stage": "five_finger_grip_hold",
+      "source_time": 5.399999999999627
+    },
+    {
+      "stage": "left_lift_hold",
+      "source_time": 7.899999999999352
+    },
+    {
+      "stage": "rightward_position_hold",
+      "source_time": 10.400000000000142
+    }
+  ]
+}

@@ -49,13 +49,15 @@ cameras:
   wrist_mounts:
     left:
       pos: [0.030, -0.012, -0.012]
-      # MuJoCo looks along camera -Z: here hand +X. Image up is wristward (-Z).
-      xyaxes: [0, 1, 0, 0, 0, -1]
-      calibration: photo_based_estimate_unmeasured
+      # Optical axis is hand +Z: wrist -> fingers, NOT palm-outward +X.
+      # Roll remains provisional: left index/thumb side (-Y) is image-up.
+      xyaxes: [1, 0, 0, 0, -1, 0]
+      calibration: forward_axis_confirmed_from_right_view_left_roll_unmeasured
     right:
       pos: [0.030, 0.012, -0.012]
-      xyaxes: [0, 1, 0, 0, 0, -1]
-      calibration: mirrored_assumption_no_installed_right_camera
+      # Bilateral mounting assumption: right index/thumb side (+Y) image-up.
+      xyaxes: [-1, 0, 0, 0, 1, 0]
+      calibration: right_view_direction_reference_roll_and_extrinsics_unmeasured
   head_front_clearance: 0.03
   head_top_offset: 0.07
   width: 640

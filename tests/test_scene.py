@@ -26,6 +26,19 @@ def test_real_joint_counts_and_free_bottle(scene):
         assert mujoco.mj_name2id(m,mujoco.mjtObj.mjOBJ_JOINT,name) == -1
 
 
+def test_wrist_optical_axes_look_from_wrist_toward_fingers(scene):
+    scene.reset()
+    for side in ['left', 'right']:
+        cid = mujoco.mj_name2id(scene.model, mujoco.mjtObj.mjOBJ_CAMERA, side+'_wrist_preview')
+        bid = mujoco.mj_name2id(scene.model, mujoco.mjtObj.mjOBJ_BODY, side+'_o6_mount')
+        # Inspect compiled MuJoCo world matrices, not just the YAML entries.
+        rotation = scene.data.xmat[bid].reshape(3, 3).T@scene.data.cam_xmat[cid].reshape(3, 3)
+        np.testing.assert_allclose(-rotation[:, 2], [0, 0, 1], atol=1e-10)
+        assert scene.model.cam_bodyid[cid] == bid
+        expected = [.030, -.012 if side == 'left' else .012, -.012]
+        np.testing.assert_allclose(scene.model.cam_pos[cid], expected, atol=1e-12)
+
+
 def test_bottle_settles_on_table_and_contact_is_not_fabricated(scene):
     scene.reset()
     start = scene.data.xpos[scene.bottle_body].copy()
