@@ -1,0 +1,81 @@
+{
+  "scope": "LOCAL COMPUTER ONLY; server collection not run",
+  "episodes": [
+    {
+      "episode_id": "episode_0000",
+      "offset_xy_m": [
+        0.0,
+        0.0
+      ],
+      "data": {
+        "valid": true,
+        "state_action_samples": 910,
+        "image_samples_per_camera": 455,
+        "max_image_age_s": 0.02000000000000668,
+        "all_jpegs_decoded": true,
+        "file_bytes": 45344218
+      },
+      "all_9_physics_checks": true,
+      "video_frames": {
+        "overview.mp4": 92,
+        "grasp_closeup.mp4": 92,
+        "observations.mp4": 92
+      },
+      "pre_action_alignment_verified_against_audit_trace": true,
+      "no_tactile_trace": true
+    },
+    {
+      "episode_id": "episode_0001",
+      "offset_xy_m": [
+        0.003,
+        0.005
+      ],
+      "data": {
+        "valid": true,
+        "state_action_samples": 910,
+        "image_samples_per_camera": 455,
+        "max_image_age_s": 0.02000000000000668,
+        "all_jpegs_decoded": true,
+        "file_bytes": 45337238
+      },
+      "all_9_physics_checks": true,
+      "video_frames": {
+        "overview.mp4": 92,
+        "grasp_closeup.mp4": 92,
+        "observations.mp4": 92
+      },
+      "pre_action_alignment_verified_against_audit_trace": true,
+      "no_tactile_trace": true
+    },
+    {
+      "episode_id": "episode_0002",
+      "offset_xy_m": [
+        -0.003,
+        -0.005
+      ],
+      "data": {
+        "valid": true,
+        "state_action_samples": 910,
+        "image_samples_per_camera": 455,
+        "max_image_age_s": 0.02000000000000668,
+        "all_jpegs_decoded": true,
+        "file_bytes": 45394626
+      },
+      "all_9_physics_checks": true,
+      "video_frames": {
+        "overview.mp4": 92,
+        "grasp_closeup.mp4": 92,
+        "observations.mp4": 92
+      },
+      "pre_action_alignment_verified_against_audit_trace": true,
+      "no_tactile_trace": true
+    }
+  ],
+  "source_hashes_match": true,
+  "all_initial_left_states_identical": true,
+  "tests": "14 passed, 3 legacy deselected",
+  "human_accepted": false,
+  "dataset_eligible": false,
+  "batch_bytes": 153859456,
+  "training_file_bytes": 136076082
+}

@@ -115,12 +115,17 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
                 obs.update_scene(scene.data, camera=name)
                 tiles.append(labelled(obs.render(), [title, name+' / uncalibrated']))
             tile = np.zeros((480, 640, 3), dtype=np.uint8)
-            forces = trace['hand_normal_force_N'][i]
-            lines = [state, title, 'Simulated normal force (N), not O6 pressure data',
-                     'palm, thumb, index, middle, ring, pinky',
-                     'L: '+np.array2string(forces[0], precision=2),
-                     'R: '+np.array2string(forces[1], precision=2),
-                     'Object pose is teacher/evaluation information only.']
+            if 'hand_normal_force_N' in trace:
+                forces = trace['hand_normal_force_N'][i]
+                lines = [state, title, 'Simulated normal force (N), not O6 pressure data',
+                         'palm, thumb, index, middle, ring, pinky',
+                         'L: '+np.array2string(forces[0], precision=2),
+                         'R: '+np.array2string(forces[1], precision=2),
+                         'Object pose is teacher/evaluation information only.']
+            else:
+                lines = [state, title, 'VISION + JOINTS / NO TACTILE OBSERVATIONS',
+                         'Raw RGB images are stored separately without overlays.',
+                         'Object pose is teacher/evaluation information only.']
             tiles.append(labelled(tile, lines))
             writers[2].send(np.concatenate([np.concatenate(tiles[:2], axis=1),
                                            np.concatenate(tiles[2:], axis=1)], axis=0))

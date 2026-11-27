@@ -1,0 +1,66 @@
+[
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.01,
+      0.02
+    ]
+  },
+  {
+    "physics_passed": false,
+    "failure": "StageFailure: final_upright_placement_without_hand_support",
+    "offset_xy_m": [
+      -0.01,
+      -0.02
+    ]
+  },
+  {
+    "physics_passed": false,
+    "failure": "InfeasiblePose: left unreachable: point=[0.3505554934194056, -0.06522586269647494, 0.8568595875111297], position_error_m=0.0020006, axis_error=0.047104",
+    "offset_xy_m": [
+      0.01,
+      -0.02
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      -0.01,
+      0.02
+    ]
+  },
+  {
+    "physics_passed": false,
+    "failure": "InfeasiblePose: left unreachable: point=[0.3508135456163091, -0.05080387275694397, 0.8533928215772404], position_error_m=0.0020018, axis_error=0.048383",
+    "offset_xy_m": [
+      0.01,
+      0.0
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      -0.01,
+      0.0
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.0,
+      0.02
+    ]
+  },
+  {
+    "physics_passed": false,
+    "failure": "InfeasiblePose: left unreachable: point=[0.3406619968117253, -0.06819146812395567, 0.8531993760651632], position_error_m=0.0020239, axis_error=0.048657",
+    "offset_xy_m": [
+      0.0,
+      -0.02
+    ]
+  }
+]

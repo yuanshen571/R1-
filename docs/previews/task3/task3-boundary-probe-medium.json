@@ -1,0 +1,66 @@
+[
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.005,
+      0.01
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      -0.005,
+      -0.01
+    ]
+  },
+  {
+    "physics_passed": false,
+    "failure": "InfeasiblePose: left unreachable: point=[0.3456472909725135, -0.059175590345139834, 0.8527842017815114], position_error_m=0.0020156, axis_error=0.048602",
+    "offset_xy_m": [
+      0.005,
+      -0.01
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      -0.005,
+      0.01
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.005,
+      0.0
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      -0.005,
+      0.0
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.0,
+      0.01
+    ]
+  },
+  {
+    "physics_passed": true,
+    "failure": null,
+    "offset_xy_m": [
+      0.0,
+      -0.01
+    ]
+  }
+]

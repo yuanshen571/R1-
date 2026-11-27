@@ -183,8 +183,13 @@ def prepare(scene_config, cfg, out):
     nominal = np.asarray(baseline.metadata['bottle_initial_pos']).copy()
     nominal[2] -= config['bottle']['spawn_clearance']
     ik = ArmIK(baseline, 'left', cfg['grasp']['left_offset_in_hand'])
-    config['robot']['home_left'] = ik.solve(nominal+np.asarray(cfg['grasp']['home_clearance']),
-                                           axis=cfg['grasp']['upright_hand_y_axis']).tolist()
+    if 'fixed_left_home' in cfg['scene']:
+        # Collection uses one common home across bottle placements, so the
+        # initial joint state does not encode the privileged bottle location.
+        config['robot']['home_left'] = list(cfg['scene']['fixed_left_home'])
+    else:
+        config['robot']['home_left'] = ik.solve(nominal+np.asarray(cfg['grasp']['home_clearance']),
+                                               axis=cfg['grasp']['upright_hand_y_axis']).tolist()
     config['hands']['home_left'] = cfg['grasp']['open']
     config['hands']['home_right'] = [0.]*6
     resolved.write_text(yaml.safe_dump(config, sort_keys=False))

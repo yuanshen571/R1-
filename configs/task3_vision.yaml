@@ -1,0 +1,18 @@
+task_id: 003_vision_only_demonstrations
+count: 100
+max_attempts: 300
+seed: 20261127
+task_config: configs/task2_left_five_finger.yaml
+scene_config: configs/scene.yaml
+position_range_m: [0.003, 0.005]  # +/- X 3 mm, Y 5 mm; all 8 boundary probes passed unchanged gates
+image_fps: 25
+state_hz: 50
+image_width: 640
+image_height: 480
+jpeg_quality: 95
+review_video_fps: 25
+splits: [80, 10, 10]           # whole episodes, never adjacent frames
+cameras:
+  head: head_preview
+  left_wrist: left_wrist_preview
+  right_wrist: right_wrist_preview
