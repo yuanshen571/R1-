@@ -109,6 +109,8 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
     model.load_state_dict(checkpoint['model']); model.eval()
     stats = {k: np.asarray(v, np.float32) for k, v in checkpoint['normalization'].items() if k.endswith(('_mean', '_std'))}
     index = json.loads((training_dir/'training_index.json').read_text())
+    from .pipeline_checks import check_training_profile
+    check_training_profile(index, cfg)
     out = (Path(output_root)/datetime.now(timezone.utc).strftime('rollout_%Y%m%dT%H%M%S_%fZ')).resolve()
     out.mkdir(parents=True, exist_ok=False)
     write_json(out/'provenance.json', {'checkpoint': str(checkpoint_path), 'checkpoint_sha256': digest(checkpoint_path),

@@ -1,0 +1,26 @@
+# New collection only. All 100 episodes train; no historical batch resume.
+task_id: 005_leftward_vision_demonstrations
+count: 100
+max_attempts: 300
+seed: 20261128
+task_config: configs/task2_left_five_finger.yaml
+scene_config: configs/scene.yaml
+position_range_m:
+- 0.003
+- 0.005
+image_fps: 25
+state_hz: 50
+image_width: 640
+image_height: 480
+jpeg_quality: 95
+review_video_fps: 25
+splits:
+- 100
+- 0
+- 0
+cameras:
+  head: head_preview
+  left_wrist: left_wrist_preview
+  right_wrist: right_wrist_preview
+task_profile: leftward_12cm_forward_wrist_v1
+preflight_required: true

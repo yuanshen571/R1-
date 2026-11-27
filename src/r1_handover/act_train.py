@@ -70,6 +70,8 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
     index_path, config_path = Path(index_path).resolve(), Path(config_path).resolve()
     index = read_index(index_path)
     cfg = yaml.safe_load(config_path.read_text())
+    from .pipeline_checks import check_training_profile
+    check_training_profile(index, cfg)
     if tiny_model and smoke_steps is None:
         raise ValueError('Tiny architecture is only for explicitly labelled smoke tests')
     if index.get('local_check') and smoke_steps is None:

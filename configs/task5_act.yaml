@@ -1,0 +1,37 @@
+# New leftward data only; initialize a fresh model, not the old rightward checkpoint.
+task_id: 005_act_leftward_pick_place
+cameras:
+- head
+- left_wrist
+state_dim: 11
+action_dim: 11
+image_height: 480
+image_width: 640
+hidden_dim: 512
+heads: 8
+encoder_layers: 4
+decoder_layers: 7
+feedforward_dim: 3200
+latent_dim: 32
+dropout: 0.1
+chunk_size: 50
+batch_size: 4
+steps: 10000
+learning_rate: 0.0001
+backbone_learning_rate: 1.0e-05
+kl_weight: 10.0
+std_floor: 0.01
+gradient_clip_norm: 1.0
+workers: 2
+seed: 20261128
+save_every: 1000
+log_every: 50
+diagnostic_every: 500
+pretrained_backbone: true
+rollout:
+  seed: 20261129
+  control_dt: 0.02
+  query_every: 2
+  duration_s: 22.0
+  video_fps: 25
+expected_task_profile: leftward_12cm_forward_wrist_v1

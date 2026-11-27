@@ -1,0 +1,152 @@
+"""Task 005 profile and nine-position physical preflight. No robot access."""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from .scene import ROOT
+from .task_motion import lateral_motion
+
+PROFILE = 'leftward_12cm_forward_wrist_v1'
+AUTHORIZATION = 'user_authorized_new_leftward_collection_and_training'
+
+
+def check_profile(task, scene):
+    direction, dy, _ = lateral_motion(task)
+    if direction != 'left' or abs(dy-.05) > 1e-9:
+        raise ValueError('Task 005 requires robot-left (+Y) 5 cm, not historical robot-right data')
+    if task['motion'].get('support_dwell_s', 0.) < .3:
+        raise ValueError('Task 005 requires sustained table support before release')
+    if (scene['bottle']['x'] is not None or abs(scene['bottle']['edge_distance']-.12) > 1e-9
+            or abs(task['scene']['bottle_y']) > 1e-9):
+        raise ValueError('Reference bottle must be on midline, center 12 cm from near table edge')
+    cameras = scene['cameras']
+    if cameras.get('head_pitch_down_deg') != 55:
+        raise ValueError('Task 005 requires the updated 55-degree head preview')
+    wrist = cameras['wrist_mounts']['left']
+    x, y = np.asarray(wrist['xyaxes'], dtype=float).reshape(2, 3)
+    if (not np.allclose(wrist['pos'], [.03, -.012, -.012], atol=1e-10)
+            or not np.allclose(-np.cross(x, y), [0., 0., 1.], atol=1e-10)):
+        raise ValueError('Left wrist preview must use the corrected position and wrist-to-fingers optical axis')
+
+
+def check_training_profile(index, config):
+    actual, expected = index.get('task_profile'), config.get('expected_task_profile')
+    if actual != expected and (actual is not None or expected is not None):
+        raise ValueError('Training task profile mismatch: use new leftward data AND task5_act.yaml')
+    if expected == PROFILE:
+        task = deepcopy(index['simulation_task_config'])
+        task['scene']['bottle_y'] = index['simulation_scene_config']['bottle']['y']
+        check_profile(task, index['simulation_scene_config'])
+        if config['rollout']['duration_s'] < 22.:
+            raise ValueError('New leftward rollout requires at least the prescribed 22-second horizon')
+
+
+def read_preflight(path, cfg):
+    from .collect import source_hashes
+    path = Path(path).resolve()
+    report = json.loads(path.read_text())
+    if (report.get('task_profile') != PROFILE or not report.get('passed')
+            or len(report.get('probes', [])) != 9 or not all(r['physics_passed'] for r in report['probes'])
+            or report['position_range_m'] != cfg['position_range_m']
+            or report['source_hashes'] != source_hashes()):
+        raise ValueError('A successful, current nine-position preflight with matching range is required')
+    return report, {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def preflight(config, output):
+    from .collect import position_for_attempt, run_attempt, source_hashes, validate_config, write_json
+    from .pick_place import prepare
+    cfg = yaml.safe_load(Path(config).read_text())
+    validate_config(cfg)
+    if cfg.get('task_profile') != PROFILE:
+        raise ValueError('Use the dedicated task5_collect.yaml configuration')
+    task = yaml.safe_load((ROOT/cfg['task_config']).read_text())
+    scene_cfg = yaml.safe_load((ROOT/cfg['scene_config']).read_text())
+    check_profile(task, scene_cfg)
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    reference = output/'reference'; reference.mkdir()
+    scene = prepare(ROOT/cfg['scene_config'], task, reference)
+    home = scene.metadata['config']['robot']['home_left']
+    report = {'task_profile': PROFILE, 'passed': False, 'position_range_m': cfg['position_range_m'],
+              'fixed_home_left': home, 'source_hashes': source_hashes(), 'probes': [],
+              'kind': 'scripted physical preflight, not ACT or a success-rate estimate'}
+    for i in range(9):
+        offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'])
+        result = run_attempt(output/f'probe_{i:02d}', cfg, task, scene_cfg, home,
+                             offset, f'preflight_{i:02d}', export=False)
+        result['offset_xy_m'] = offset.tolist()
+        report['probes'].append(result)
+        write_json(output/'preflight.json', report)
+        print(f'Preflight {i+1}/9 offset={offset.tolist()} pass={result["physics_passed"]} {result["failure"] or ""}', flush=True)
+    report['passed'] = all(r['physics_passed'] for r in report['probes'])
+    write_json(output/'preflight.json', report)
+    print(f'Preflight report: {output}/preflight.json', flush=True)
+    if not report['passed']:
+        raise SystemExit(1)
+    return output/'preflight.json'
+
+
+def check_batch_profile(batch, manifest):
+    """Verify every task/scene, not only the first episode used by rollout."""
+    from .collect import source_hashes
+    cfg = manifest['config']
+    if cfg.get('task_profile') != PROFILE or cfg['splits'] != [100, 0, 0]:
+        raise ValueError('A fresh task-005 all-training batch is required')
+    if manifest['source_hashes'] != source_hashes():
+        raise ValueError('New batch source/config differs from the current training version')
+    report, receipt = read_preflight(manifest['preflight']['path'], cfg)
+    if receipt != manifest['preflight']:
+        raise ValueError('Preflight receipt changed after collection')
+    reference = yaml.safe_load((batch/'reference/resolved_scene.yaml').read_text())
+    first_task = yaml.safe_load((batch/manifest['episodes'][0]['path']/'task_config.yaml').read_text())
+    profile_task = deepcopy(first_task)
+    profile_task['scene']['bottle_y'] = reference['bottle']['y']
+    check_profile(profile_task, reference)
+    normalized_task = deepcopy(first_task); normalized_task['scene'].pop('bottle_y')
+    for episode in manifest['episodes']:
+        path = (batch/episode['path']).resolve()
+        if not path.is_relative_to(batch):
+            raise ValueError('Episode path escapes selected batch')
+        task = yaml.safe_load((path/'task_config.yaml').read_text())
+        resolved = yaml.safe_load((path/'resolved_scene.yaml').read_text())
+        dx, dy = episode['offset_xy_m']
+        if (abs(dx) > cfg['position_range_m'][0]+1e-10 or abs(dy) > cfg['position_range_m'][1]+1e-10
+                or abs(task['scene']['bottle_y']-dy) > 1e-10
+                or abs(resolved['bottle']['y']-dy) > 1e-10
+                or abs(resolved['bottle']['edge_distance']-(.12+dx)) > 1e-10):
+            raise ValueError('Episode placement does not match the approved range and saved offset')
+        task['scene'].pop('bottle_y')
+        if task != normalized_task:
+            raise ValueError('Mixed action directions or task configurations in new batch')
+        for key in ['table', 'robot', 'hands', 'simulation', 'cameras']:
+            if resolved[key] != reference[key]:
+                raise ValueError(f'Mixed home/geometry/camera settings: {key}')
+        bottle = deepcopy(resolved['bottle']); base_bottle = deepcopy(reference['bottle'])
+        for key in ['x', 'y', 'edge_distance']:
+            bottle.pop(key); base_bottle.pop(key)
+        if bottle != base_bottle:
+            raise ValueError('Bottle physical parameters changed within batch')
+        result = json.loads((path/'result.json').read_text())
+        names = {r['name'] for r in result['checks']}
+        if (result.get('carry_direction') != 'robot_left'
+                or 'robot_leftward_motion' not in names or 'robot_rightward_motion' in names):
+            raise ValueError('New batch contains historical/rightward result')
+    return report
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--config', type=Path, default=ROOT/'configs/task5_collect.yaml')
+    p.add_argument('--output', type=Path, required=True)
+    args = p.parse_args()
+    preflight(args.config, args.output)
+
+
+if __name__ == '__main__':
+    main()

@@ -72,7 +72,7 @@ class VisionTeacher(LeftPickTeacher):
         # force or contact time series is serialized for this vision-only task.
         keys = ['time', 'stage', 'qpos', 'qvel', 'action', 'ctrl']
         np.savez_compressed(self.out/'trajectory.npz', **{k: np.asarray([r[k] for r in self.rows]) for k in keys})
-        result = {'task': '003_vision_only_demonstrations', 'physics_passed': bool(passed),
+        result = {'task': self.cfg['task_id'], 'physics_passed': bool(passed),
                   'carry_direction': f'robot_{self.carry_direction}',
                   'requested_lateral_distance_m': abs(self.carry_dy),
                   'target_world_y_displacement_m': self.carry_dy,
@@ -105,7 +105,7 @@ def run_attempt(out, cfg, task, scene_cfg, fixed_home, offset, episode_id, expor
         scene_cfg['bottle']['x'] += float(offset[0])
     task['scene']['bottle_y'] = float(offset[1])
     task['scene']['fixed_left_home'] = list(fixed_home)
-    task['task_id'] = '003_vision_only_demonstrations'
+    task['task_id'] = cfg['task_id']
     path = out/'input_scene.yaml'
     path.write_text(yaml.safe_dump(scene_cfg, sort_keys=False))
     (out/'task_config.yaml').write_text(yaml.safe_dump(task, sort_keys=False))
@@ -161,6 +161,8 @@ def update_index(out, manifest):
     if count >= 3:
         b = max(1, b); a = min(a, count-b-1)
     split_names = {int(x): name for name, ids in [('train', order[:a]), ('validation', order[a:a+b]), ('test', order[a+b:])] for x in ids}
+    if manifest['config'].get('splits') == [100, 0, 0]:
+        split_names = {i: 'train' for i in range(count)}
     grouped = {k: [] for k in ['train', 'validation', 'test']}
     for i, episode in enumerate(episodes):
         name = split_names[i]
@@ -203,8 +205,8 @@ def validate_config(cfg):
         raise ValueError('Invalid video FPS or JPEG quality')
     if len(cfg['position_range_m']) != 2 or not all(0 < x <= .02 for x in cfg['position_range_m']):
         raise ValueError('Position ranges must be positive and at most 2 cm')
-    if cfg['splits'] != [80, 10, 10]:
-        raise ValueError('The current collector uses an 80/10/10 whole-episode split')
+    if cfg['splits'] not in ([80, 10, 10], [100, 0, 0]):
+        raise ValueError('Supported whole-episode splits: historical 80/10/10 or new 100/0/0')
 
 
 def recover_interrupted(out, manifest):
@@ -245,6 +247,7 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT/'configs/task3_vision.yaml')
     parser.add_argument('--output', type=Path, default=Path(os.environ.get('R1_OUTPUT_DIR', ROOT/'outputs/phase3-vision')))
     parser.add_argument('--resume', type=Path)
+    parser.add_argument('--preflight', type=Path, help='Current task-005 nine-position preflight.json')
     parser.add_argument('--count', type=int, help='Pilot override; default 100')
     parser.add_argument('--review-video-fps', type=int, help='Local preview override; formal server default 25')
     args = parser.parse_args()
@@ -264,14 +267,27 @@ def main():
         if args.review_video_fps is not None:
             cfg['review_video_fps'] = args.review_video_fps
         validate_config(cfg)
+        preflight_receipt = None
+        if cfg.get('preflight_required'):
+            if args.preflight is None:
+                parser.error('Task 005 collection requires --preflight PATH/preflight.json')
+            from .pipeline_checks import read_preflight
+            _, preflight_receipt = read_preflight(args.preflight, cfg)
         out = (args.output/datetime.now(timezone.utc).strftime('batch_%Y%m%dT%H%M%S_%fZ')).resolve()
         out.mkdir(parents=True, exist_ok=False)
         manifest = {'config': cfg, 'source_hashes': hashes, 'episodes': [], 'attempts': [],
                     'status': 'preparing', 'human_accepted': False, 'dataset_eligible': False,
                     'git_commit': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                     'worktree_dirty': bool(subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True).strip())}
+        if preflight_receipt is not None:
+            manifest['preflight'] = preflight_receipt
         (out/'collection_config.yaml').write_text(yaml.safe_dump(cfg, sort_keys=False))
     validate_config(cfg)
+    if cfg.get('preflight_required'):
+        from .pipeline_checks import read_preflight
+        preflight_report, receipt = read_preflight(manifest['preflight']['path'], cfg)
+        if receipt != manifest['preflight']:
+            raise ValueError('Preflight receipt changed; retain batch and investigate')
     print(f'Batch: {out}', flush=True)
     with (out/'.collection.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -285,6 +301,9 @@ def main():
             task = yaml.safe_load((ROOT/cfg['task_config']).read_text())
             scene = prepare(ROOT/cfg['scene_config'], task, ref)
             manifest['fixed_home_left'] = scene.metadata['config']['robot']['home_left']
+            if cfg.get('preflight_required') and not np.allclose(
+                    manifest['fixed_home_left'], preflight_report['fixed_home_left'], atol=1e-12, rtol=0):
+                raise ValueError('Collection home must match the checked common preflight home')
             write_json(out/'manifest.json', manifest)
         task = yaml.safe_load((ROOT/cfg['task_config']).read_text())
         scene_cfg = yaml.safe_load((ROOT/cfg['scene_config']).read_text())

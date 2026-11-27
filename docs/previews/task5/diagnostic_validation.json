@@ -1,0 +1,105 @@
+{
+  "scope": "Explicit 0.08-second tiny-model CPU interface diagnostic; not formal policy performance",
+  "result": {
+    "checks": [
+      {
+        "name": "five_finger_grasp",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "lifted_with_five_finger_support",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "carried_robot_left",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "table_support_after_carry",
+        "passed": false,
+        "time": null
+      },
+      {
+        "name": "final_2s_stable_released_withdrawn",
+        "passed": false,
+        "time": 0.08000000000000006
+      },
+      {
+        "name": "right_arm_and_hand_unused",
+        "passed": true,
+        "time": 0.08000000000000006
+      }
+    ],
+    "task_success": false,
+    "carry_direction": "robot_left",
+    "target_world_y_displacement_m": 0.05,
+    "final_xy_drift_m": 6.747073813434349e-05,
+    "initial_bottle_position_evaluation_only": [
+      0.311815061946,
+      -0.00340069724278,
+      0.85
+    ],
+    "final_bottle_position_evaluation_only": [
+      0.311762187067456,
+      -0.003358786054257711,
+      0.8486519050181943
+    ],
+    "max_bottom_clearance_m": -0.0001581999999997752,
+    "max_right_target_change": 0.0,
+    "criteria": "stage-independent events; 0.2 s sustained grip/lift/carry, 0.1 s table support, final 2 s stable; same geometric/force tolerances as teacher",
+    "withdrawal_criterion": "left mount to bottle center > 0.14 m, evaluation assumption",
+    "run_kind": "policy_rollout",
+    "physics_passed": true,
+    "failure": null,
+    "duration_s": 0.08000000000000006,
+    "requested_duration_s": 0.08,
+    "wall_time_s": 0.9625805560026492,
+    "max_penetration_m": 0.001826511009707219,
+    "max_mimic_error_rad": 0.01864736478428594,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "clipped_action_values": 0,
+    "max_action_clipping_native_units": 0.0,
+    "human_review_required": true,
+    "diagnostic_smoke": true,
+    "real_time_performance_not_established": true,
+    "videos_completed": true
+  },
+  "video_decode": {
+    "overview.mp4": {
+      "frames_decoded": 3,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 3,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 3,
+      "fps": 25.0,
+      "size": [
+        1280,
+        480
+      ]
+    }
+  }
+}

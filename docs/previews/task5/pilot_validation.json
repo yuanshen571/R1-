@@ -1,0 +1,146 @@
+{
+  "scope": "One local episode and two tiny-model CPU updates, NOT formal data or training",
+  "batch_path": "/home/yang/Chatgpt/\u7075\u5de7\u624b/R1-/outputs/task5-local/data/batch_20261127T125737_983607Z",
+  "data": {
+    "valid": true,
+    "state_action_samples": 933,
+    "image_samples_per_camera": 467,
+    "max_image_age_s": 0.02000000000000668,
+    "all_jpegs_decoded": true,
+    "file_bytes": 57637101
+  },
+  "video_decode": {
+    "overview.mp4": {
+      "frames_decoded": 467,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 467,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 467,
+      "fps": 25.0,
+      "size": [
+        1280,
+        960
+      ]
+    }
+  },
+  "result": {
+    "task": "005_leftward_vision_demonstrations",
+    "physics_passed": true,
+    "carry_direction": "robot_left",
+    "requested_lateral_distance_m": 0.05,
+    "target_world_y_displacement_m": 0.05,
+    "failure": null,
+    "last_stage": "final_bottle_stable_hands_clear",
+    "human_accepted": false,
+    "dataset_eligible": false,
+    "checks": [
+      {
+        "name": "initial_head_visibility",
+        "time": 0.6000000000000004,
+        "passed": true
+      },
+      {
+        "name": "left_five_finger_grip",
+        "time": 5.399999999999627,
+        "passed": true
+      },
+      {
+        "name": "left_lift_free_of_table",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_lifted_bottle",
+        "time": 7.899999999999352,
+        "passed": true
+      },
+      {
+        "name": "robot_leftward_motion",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_leftward_bottle",
+        "time": 10.400000000000142,
+        "passed": true
+      },
+      {
+        "name": "table_support_before_release",
+        "time": 13.160000000001064,
+        "passed": true
+      },
+      {
+        "name": "final_upright_placement_without_hand_support",
+        "time": 18.660000000000537,
+        "passed": true
+      },
+      {
+        "name": "right_arm_and_hand_unused",
+        "time": 18.660000000000537,
+        "passed": true
+      }
+    ],
+    "duration_s": 18.660000000000537,
+    "max_penetration_m": 0.0018226032580903465,
+    "max_mimic_error_rad": 0.004932799927517051,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "saved_observations": "RGB + left 11 joint positions; no tactile",
+    "audit_trace_note": "Full simulation state for replay only; not a policy input",
+    "initial_bottle_on_midline": true,
+    "data_validated": true,
+    "videos_completed": true,
+    "export_error": null
+  },
+  "splits": {
+    "whole_episode_split": true,
+    "human_review_required": true,
+    "usable_for_training": false,
+    "episodes": {
+      "train": [
+        "episode_0000"
+      ],
+      "validation": [],
+      "test": []
+    }
+  },
+  "authorization": {
+    "task_profile": "leftward_12cm_forward_wrist_v1",
+    "human_accepted": false,
+    "human_review_completed": false,
+    "user_authorized_training": true,
+    "approval_kind": "user_authorized_new_leftward_collection_and_training",
+    "local_check": true,
+    "split_policy": "all_train_no_validation_no_test"
+  },
+  "smoke": {
+    "status": "smoke_complete",
+    "step": 2,
+    "selected_checkpoint": "final.pt",
+    "selection": "predeclared final update, not selected using rollout results",
+    "training_episodes": 1,
+    "validation_episodes": 0,
+    "test_episodes": 0,
+    "task_success_not_yet_evaluated": true
+  }
+}

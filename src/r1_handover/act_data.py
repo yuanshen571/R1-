@@ -33,7 +33,7 @@ def write_json(path, data):
     tmp.replace(path)
 
 
-def approve_batch(batch, output, local_check=False):
+def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
     """Caller must have the user's explicit all-episodes approval. Never edits sources."""
     batch, output = Path(batch).resolve(), Path(output).resolve()
     if output.exists():
@@ -42,6 +42,9 @@ def approve_batch(batch, output, local_check=False):
     episodes = manifest['episodes']
     if not episodes:
         raise ValueError('Empty collection cannot be approved')
+    if authorized_pipeline:
+        from .pipeline_checks import check_batch_profile
+        check_batch_profile(batch, manifest)
     if len(episodes) != (manifest['config']['count'] if local_check else 100):
         raise ValueError('Exactly 100 successful episodes required outside explicit local checks')
     ids = [e['episode_id'] for e in episodes]
@@ -68,6 +71,9 @@ def approve_batch(batch, output, local_check=False):
                 or result.get('max_mimic_error_rad', float('inf')) > .03
                 or any(result.get('numeric_warnings', [1]))):
             raise ValueError('Physical limits/numeric warning summary invalid')
+        if authorized_pipeline:
+            from .collect import validate_videos
+            validate_videos(path)
         # Recheck the complete JPEG set before binding hashes to the training index.
         report = validate_episode(path/'episode.hdf5', decode_all=True)
         with h5py.File(path/'episode.hdf5', 'r') as f:
@@ -78,12 +84,15 @@ def approve_batch(batch, output, local_check=False):
             common_home, common_schema = home.copy(), schema
         rows.append({'episode_id': e['episode_id'], 'path': str(path/'episode.hdf5'),
                      'sha256': digest(path/'episode.hdf5'), 'samples': report['state_action_samples'],
-                     'offset_xy_m': e['offset_xy_m'], 'human_accepted': True})
+                     'offset_xy_m': e['offset_xy_m'], 'human_accepted': not authorized_pipeline,
+                     'user_authorized_training': authorized_pipeline})
         print(f'Approved data audit: {len(rows)}/{len(episodes)}', flush=True)
     output.mkdir(parents=True, exist_ok=False)
     index = {'format': 'r1_act_all_train_v1', 'batch_path': str(batch),
-             'batch_manifest_sha256': digest(batch/'manifest.json'), 'human_accepted': True,
-             'approval_basis': APPROVAL if not local_check else 'LOCAL TEST FIXTURE ONLY; not server acceptance',
+             'batch_manifest_sha256': digest(batch/'manifest.json'), 'human_accepted': not authorized_pipeline,
+             'user_authorized_training': authorized_pipeline,
+             'approval_basis': ('User authorized a fresh 100-episode leftward collection, technical checks, training and one final rollout; no claim of prior human review of new episodes.'
+                                if authorized_pipeline else APPROVAL) if not local_check else 'LOCAL TEST FIXTURE ONLY; not server acceptance',
              'local_check': local_check, 'usable_for_training': True,
              'split_policy': 'all_train_no_validation_no_test', 'cameras': CAMERAS,
              'fixed_initial_left_qpos_rad': common_home.tolist(), 'schema': common_schema,
@@ -91,17 +100,23 @@ def approve_batch(batch, output, local_check=False):
              'simulation_task_config': yaml.safe_load((batch/episodes[0]['path']/'task_config.yaml').read_text()),
              'position_range_m': manifest['config']['position_range_m'],
              'episodes': rows}
+    if authorized_pipeline:
+        from .pipeline_checks import AUTHORIZATION, PROFILE
+        index.update(approval_kind=AUTHORIZATION, task_profile=PROFILE, human_review_completed=False)
     write_json(output/'training_index.json', index)
     with (output/'review_accepted.csv').open('w', newline='') as f:
         writer = csv.writer(f); writer.writerow(['episode_id', 'decision', 'notes'])
         for e in rows:
-            writer.writerow([e['episode_id'], 'accept', index['approval_basis']])
+            writer.writerow([e['episode_id'], 'authorized_for_training' if authorized_pipeline else 'accept', index['approval_basis']])
     return index
 
 
 def read_index(path, verify_hashes=True):
     index = json.loads(Path(path).read_text())
-    if (index.get('format') != 'r1_act_all_train_v1' or not index.get('human_accepted')
+    from .pipeline_checks import AUTHORIZATION, PROFILE
+    authorized = (index.get('user_authorized_training') is True and index.get('approval_kind') == AUTHORIZATION
+                  and index.get('task_profile') == PROFILE)
+    if (index.get('format') != 'r1_act_all_train_v1' or not (index.get('human_accepted') or authorized)
             or not index.get('usable_for_training') or index.get('cameras') != CAMERAS
             or index.get('split_policy') != 'all_train_no_validation_no_test'):
         raise ValueError('Explicitly approved all-training index required')
@@ -111,7 +126,7 @@ def read_index(path, verify_hashes=True):
     if len({e['episode_id'] for e in episodes}) != len(episodes):
         raise ValueError('Duplicate episodes')
     for e in episodes:
-        if not e['human_accepted'] or (verify_hashes and digest(e['path']) != e['sha256']):
+        if not (e.get('human_accepted') or authorized and e.get('user_authorized_training') is True) or (verify_hashes and digest(e['path']) != e['sha256']):
             raise ValueError('Unapproved or changed training file')
     return index
 
@@ -193,11 +208,14 @@ def main():
     p = argparse.ArgumentParser(description='Record the user-approved 100 episodes as all-training data')
     p.add_argument('--batch', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path)
-    p.add_argument('--user-approved-all', required=True, action='store_true',
+    basis = p.add_mutually_exclusive_group(required=True)
+    basis.add_argument('--user-approved-all', action='store_true',
                    help='Authorized: user confirmed all episodes acceptable in this chat')
+    basis.add_argument('--authorized-new-leftward-pipeline', action='store_true',
+                       help='User authorized new leftward collection and training after technical checks; no retrospective human-review claim')
     p.add_argument('--local-check', action='store_true', help='Small local fixtures only, clearly marked')
     a = p.parse_args()
-    approve_batch(a.batch, a.output, a.local_check)
+    approve_batch(a.batch, a.output, a.local_check, a.authorized_new_leftward_pipeline)
     print(f'Training index: {a.output.resolve()}/training_index.json', flush=True)
 
 
