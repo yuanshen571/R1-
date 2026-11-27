@@ -104,7 +104,15 @@ def add_hand(scene, wrist, side, config, channels):
         element(actuator, "position", name=f"{side}_{suffix}", joint=joint_name, kp=config["hands"]["kp"], kv=config["hands"]["kv"],
                 ctrlrange=fmt(limits), forcerange=fmt([-config["hands"]["force_limit"], config["hands"]["force_limit"]]))
         channels.append({"name": f"{side}_{suffix}", "joint": joint_name, "unit": "joint_fraction", "range": [0, 1], "joint_range_rad": limits})
-    element(base, "camera", name=f"{side}_wrist_preview", pos=fmt(config['cameras']['wrist_pos_in_hand']), xyaxes=fmt(config['cameras']['wrist_xyaxes']), fovy=config["cameras"]["wrist_fovy"])
+    cameras = config['cameras']
+    if 'wrist_mounts' in cameras:
+        camera_mount = cameras['wrist_mounts'][side]
+    else:
+        # Preserve historical saved configs; replaying an old run must not
+        # silently replace its camera pose with the new photo-based estimate.
+        camera_mount = {'pos': cameras['wrist_pos_in_hand'], 'xyaxes': cameras['wrist_xyaxes']}
+    element(base, "camera", name=f"{side}_wrist_preview", pos=fmt(camera_mount['pos']),
+            xyaxes=fmt(camera_mount['xyaxes']), fovy=cameras["wrist_fovy"])
     # Allow interpenetration in the assembled thumb bearing, not arbitrary finger self collisions.
     element(scene.find("contact"), "exclude", body1=f"{prefix}_hand_base_link", body2=f"{prefix}_thumb_metacarpals")
     return robot

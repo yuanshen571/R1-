@@ -1,0 +1,56 @@
+{
+  "calibration": "PHOTO_BASED_ESTIMATE_NOT_MEASURED",
+  "rendering_source": "Saved previous physics trajectory; fixed camera correction only",
+  "cameras": {
+    "left": {
+      "parent_body": "left_o6_mount",
+      "follows_mount": true,
+      "position_in_hand_m": [
+        0.03,
+        -0.012,
+        -0.012
+      ],
+      "view_direction_in_hand": [
+        1.0000000000000004,
+        6.712357639204335e-17,
+        7.333223207856186e-18
+      ]
+    },
+    "right": {
+      "parent_body": "right_o6_mount",
+      "follows_mount": true,
+      "position_in_hand_m": [
+        0.03,
+        0.012,
+        -0.012
+      ],
+      "view_direction_in_hand": [
+        1.0000000000000007,
+        -7.077506009738228e-17,
+        -1.3090935841031096e-16
+      ]
+    }
+  },
+  "physics_model_arrays_equal": {
+    "body_pos": true,
+    "body_quat": true,
+    "body_mass": true,
+    "body_inertia": true,
+    "geom_bodyid": true,
+    "geom_pos": true,
+    "geom_quat": true,
+    "geom_size": true,
+    "geom_contype": true,
+    "geom_conaffinity": true,
+    "geom_friction": true,
+    "jnt_pos": true,
+    "jnt_axis": true,
+    "jnt_range": true,
+    "dof_damping": true,
+    "actuator_gainprm": true,
+    "actuator_biasprm": true,
+    "eq_data": true,
+    "qpos0": true
+  },
+  "all_physics_arrays_equal": true
+}

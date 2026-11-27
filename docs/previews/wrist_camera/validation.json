@@ -1,0 +1,45 @@
+{
+  "physics_passed": true,
+  "passed_checks": 9,
+  "tests": "6 passed, 3 historical tests deselected",
+  "local_preview_fps": 5,
+  "same_saved_trajectory": {
+    "time": true,
+    "stage": true,
+    "qpos": true,
+    "qvel": true,
+    "action": true,
+    "ctrl": true,
+    "bottle_pos": true,
+    "bottle_up_z": true,
+    "hand_normal_force_N": true,
+    "table_normal_force_N": true
+  },
+  "videos": {
+    "overview.mp4": {
+      "frames_decoded": 92,
+      "fps": 5.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 92,
+      "fps": 5.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 92,
+      "fps": 5.0,
+      "size": [
+        1280,
+        960
+      ]
+    }
+  },
+  "legacy_config_preserves_cameras": true
+}
