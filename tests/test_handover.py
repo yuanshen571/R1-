@@ -9,6 +9,8 @@ from r1_handover.handover import StageFailure, Teacher, prepare
 from r1_handover.kinematics import ArmIK
 from r1_handover.scene import ROOT
 
+pytestmark = pytest.mark.legacy
+
 
 @pytest.fixture(scope='module')
 def task_cfg():

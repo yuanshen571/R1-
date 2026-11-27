@@ -1,0 +1,236 @@
+{
+  "task": "002_revised_left_five_finger_pick_place",
+  "physics_passed": true,
+  "human_accepted": false,
+  "dataset_eligible": false,
+  "ACT_training_started": false,
+  "failure": null,
+  "last_stage": "final_bottle_stable_hands_clear",
+  "simulation_seconds": 18.20000000000079,
+  "checks": [
+    {
+      "name": "initial_head_visibility",
+      "time": 0.6000000000000004,
+      "passed": true,
+      "visible_pixels": 4757,
+      "unoccluded_pixels_in_frame": 4769,
+      "visible_fraction": 0.9974837492136717,
+      "calibration": "UNVERIFIED_PREVIEW_ONLY",
+      "note": "Ratio measures occlusion within the image; not a camera calibration or detector score."
+    },
+    {
+      "name": "left_five_finger_grip",
+      "time": 5.399999999999627,
+      "passed": true,
+      "left_forces_N": [
+        0.0,
+        5.383604845609574,
+        1.4695153888146033,
+        1.433229409161148,
+        1.5079413793656575,
+        1.4951957807519172
+      ],
+      "right_total_force_N": 0.0,
+      "contact_positions_bottle_m": {
+        "thumb": [
+          -0.03066001135684637,
+          0.0004254154830346599,
+          0.02993995211721135
+        ],
+        "index": [
+          0.030254304788652576,
+          -0.009076850257980856,
+          0.028279610586892125
+        ],
+        "middle": [
+          0.029893260095084702,
+          -0.010036024712313872,
+          0.008823654504144476
+        ],
+        "ring": [
+          0.030340599063782378,
+          -0.008347882733638816,
+          -0.01113233931144673
+        ],
+        "pinky": [
+          0.030709547928515005,
+          -0.00657806019182538,
+          -0.02912809621378074
+        ]
+      },
+      "index_above_pinky": true,
+      "thumb_four_finger_opposition_cosine": -0.9665669710797481
+    },
+    {
+      "name": "left_lift_free_of_table",
+      "time": 7.899999999999352,
+      "passed": true,
+      "height_gain_m": 0.03809623173588583,
+      "bottle_bottom_clearance_m": 0.03043552807266625,
+      "table_force_N": 0,
+      "hold_drift_m": 0.00045686051842548994
+    },
+    {
+      "name": "five_fingers_support_lifted_bottle",
+      "time": 7.899999999999352,
+      "passed": true,
+      "left_forces_N": [
+        0.0,
+        5.491554530330706,
+        1.4246189960041358,
+        1.3409483517427025,
+        1.3143607122043737,
+        1.214996202368774
+      ],
+      "right_total_force_N": 0.0,
+      "contact_positions_bottle_m": {
+        "thumb": [
+          -0.030659513654139686,
+          0.0008044572250766026,
+          0.03010215290135994
+        ],
+        "index": [
+          0.030188681419366998,
+          -0.009319760825206197,
+          0.028423713184018356
+        ],
+        "middle": [
+          0.02993044687932437,
+          -0.009980089542872194,
+          0.008792996428798666
+        ],
+        "ring": [
+          0.030400095583162624,
+          -0.008297929349822401,
+          -0.011148030219384365
+        ],
+        "pinky": [
+          0.03076621512556247,
+          -0.006612935371239557,
+          -0.02914036791761002
+        ]
+      },
+      "index_above_pinky": true,
+      "thumb_four_finger_opposition_cosine": -0.9687578189045053
+    },
+    {
+      "name": "robot_rightward_motion",
+      "time": 10.400000000000142,
+      "passed": true,
+      "displacement_world_m": [
+        -7.868573416353053e-05,
+        -0.05041017079142934,
+        0.0009688019810444315
+      ],
+      "direction": "robot-right = world -Y",
+      "bottle_bottom_clearance_m": 0.03379864676003985
+    },
+    {
+      "name": "five_fingers_support_rightward_bottle",
+      "time": 10.400000000000142,
+      "passed": true,
+      "left_forces_N": [
+        0.0,
+        5.485157800301178,
+        1.4072951528305153,
+        1.3278362355899624,
+        1.3136356641217413,
+        1.2203890669592445
+      ],
+      "right_total_force_N": 0.0,
+      "contact_positions_bottle_m": {
+        "thumb": [
+          -0.03066599978569473,
+          0.00089185020152375,
+          0.03009209417839748
+        ],
+        "index": [
+          0.03016620681410063,
+          -0.009391062322108132,
+          0.02846398908134892
+        ],
+        "middle": [
+          0.029957302085278338,
+          -0.00991860751412593,
+          0.00875704213946721
+        ],
+        "ring": [
+          0.030419609429753445,
+          -0.008230927642482365,
+          -0.011180464164374328
+        ],
+        "pinky": [
+          0.030783821512723047,
+          -0.006546329664160252,
+          -0.02916836056298495
+        ]
+      },
+      "index_above_pinky": true,
+      "thumb_four_finger_opposition_cosine": -0.9697544127626235
+    },
+    {
+      "name": "table_support_before_release",
+      "time": 12.70000000000091,
+      "passed": true,
+      "table_force_N": 2.6112473609306,
+      "bottle_up_z": 0.9993792772285334
+    },
+    {
+      "name": "final_upright_placement_without_hand_support",
+      "time": 18.20000000000079,
+      "passed": true,
+      "final_bottle_pos": [
+        0.3411427819156681,
+        -0.03983531768759249,
+        0.849320244894237
+      ],
+      "final_xy_target_error_m": 0.010978189605035535,
+      "final_xy_drift_m": 0.0005741042642787448,
+      "max_hand_force_N": 0.0,
+      "total_robot_right_displacement_m": 0.03982314783182675
+    },
+    {
+      "name": "right_arm_and_hand_unused",
+      "time": 18.20000000000079,
+      "passed": true,
+      "right_target_change": 0.0,
+      "right_bottle_contact_peak_N": 0.0
+    }
+  ],
+  "max_penetration_m": 0.0018091185312958027,
+  "worst_contact": {
+    "time": 0.044000000000000025,
+    "stage": "initial_settle",
+    "geoms": [
+      "bottle_collision",
+      "table_top"
+    ],
+    "depth_m": 0.0018091185312958027
+  },
+  "max_mimic_error_rad": 0.005123611759184854,
+  "numeric_warnings": {},
+  "camera_calibration": "UNVERIFIED_PREVIEW_ONLY",
+  "mount_calibration": "PROVISIONAL",
+  "teacher_uses_object_ground_truth": true,
+  "tactile_type": "simulated_contact_normal_force_N_not_O6_pressure",
+  "arm_control": "bounded position actuators with model bias feedforward",
+  "simulator_version": "3.3.7",
+  "noslip_iterations": 3,
+  "python_version": "3.11.17",
+  "numpy_version": "2.2.6",
+  "trajectory_sha256": "cc1cb2e1bbd1ba240e977585b4d0272875a47df3ad79a8679cc68e16bfe1f24e",
+  "human_review_focus": [
+    "thumb/index above ring/pinky",
+    "all five fingers contact",
+    "natural side grasp",
+    "lift and robot-right movement",
+    "stable placement",
+    "uncalibrated mount/camera and simplified bottle geometry"
+  ],
+  "note": "Physics pass requires subsequent human video review; this is not an ACT dataset.",
+  "task_revision": "single_left_hand_five_finger",
+  "right_hand_participates": false,
+  "initial_bottle_on_midline": true,
+  "requested_rightward_distance_m": 0.05,
+  "grip_orientation": "left thumb/index side above ring/pinky side"
+}

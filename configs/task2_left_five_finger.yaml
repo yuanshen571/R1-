@@ -1,0 +1,38 @@
+task_id: 002_revised_left_five_finger_pick_place
+control_dt: 0.02
+noslip_iterations: 3
+scene:
+  bottle_y: 0.0                  # robot sagittal midline; keep the 15 cm table-edge distance
+  right_arm_home: [0.0, -0.65, 0.0, -0.3, 0.0]
+grasp:
+  left_offset_in_hand: [0.0514, 0.002, 0.0899]
+  right_offset_in_hand: [0.0514, 0.016, 0.0899]  # unused; retained for shared runtime compatibility
+  home_clearance: [0.0, 0.16, 0.0]
+  upright_hand_y_axis: [0.0, 0.0, -1.0]  # index/thumb above ring/pinky; reverses the old hand pose
+  open: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  preshape: [0.0, 0.773, 0.1, 0.1, 0.1, 0.1]
+  closed: [0.27, 0.773, 0.48, 0.51, 0.48, 0.43]
+motion:
+  lift_height: 0.04              # provisional 4 cm lift, not a user measurement
+  rightward_distance: 0.05       # robot-right = world -Y
+  lift_hand_y_axis: [0.0, -0.3, -1.0]
+  carry_hand_y_axis: [0.0, -0.15, -1.0]
+  withdraw_delta: [0.0, 0.16, 0.0]
+  support_timeout: 3.0
+validation:
+  initial_visibility_min: 0.60
+  minimum_finger_force_N: 0.15
+  max_penetration_m: 0.002
+  minimum_upright_z: 0.94
+  max_hold_drift_m: 0.01
+  max_final_xy_drift_m: 0.005
+  rightward_tolerance_m: 0.012
+  final_target_tolerance_m: 0.02
+video:
+  fps: 25
+  overview_size: [960, 720]
+  detail_size: [640, 480]
+  detail_filename: grasp_closeup.mp4
+  closeup_lookat: [0.33, 0.0, 0.88]
+  closeup_azimuth: 135
+  closeup_distance: 0.55

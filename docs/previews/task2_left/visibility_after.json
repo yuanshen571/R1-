@@ -1,0 +1,7 @@
+{
+  "visible_pixels": 4757,
+  "unoccluded_pixels_in_frame": 4769,
+  "visible_fraction": 0.9974837492136717,
+  "calibration": "UNVERIFIED_PREVIEW_ONLY",
+  "note": "Ratio measures occlusion within the image; not a camera calibration or detector score."
+}

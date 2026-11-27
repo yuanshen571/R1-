@@ -1,0 +1,22 @@
+{
+  "physics_passed": false,
+  "failure": "StageFailure: left_five_finger_grip",
+  "video_completed": true,
+  "files": {
+    "overview.mp4": {
+      "frames": 28,
+      "duration_s": 5.6,
+      "fps": 5.0
+    },
+    "grasp_closeup.mp4": {
+      "frames": 28,
+      "duration_s": 5.6,
+      "fps": 5.0
+    },
+    "observations.mp4": {
+      "frames": 28,
+      "duration_s": 5.6,
+      "fps": 5.0
+    }
+  }
+}

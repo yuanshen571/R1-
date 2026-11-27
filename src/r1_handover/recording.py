@@ -72,7 +72,7 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
     completed = False
     try:
         sizes = [cfg['overview_size'], cfg['detail_size'], [1280, 960]]
-        files = ['overview.mp4', 'handover_closeup.mp4', 'observations.mp4']
+        files = ['overview.mp4', cfg.get('detail_filename', 'handover_closeup.mp4'), 'observations.mp4']
         for name, size in zip(files, sizes, strict=True):
             writer = imageio_ffmpeg.write_frames(str(video_out/name), size, fps=fps,
                                                  codec='libx264', quality=7,
@@ -89,7 +89,7 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
         near = mujoco.MjvCamera()
         near.distance, near.azimuth, near.elevation = cfg['closeup_distance'], cfg['closeup_azimuth'], -15
         # Fixed closeup frame avoids the impression of teleporting an object with an auto-follow view.
-        near.lookat[:] = [.33, .06, .98]
+        near.lookat[:] = cfg.get('closeup_lookat', [.33, .06, .98])
         for n, i in enumerate(indices):
             scene.data.qpos[:] = trace['qpos'][i]
             scene.data.qvel[:] = trace['qvel'][i]

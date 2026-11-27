@@ -25,3 +25,7 @@ packages = ["src/r1_handover"]
 
 [project.scripts]
 r1-scene = "r1_handover.cli:main"
+
+[tool.pytest.ini_options]
+addopts = "-m 'not legacy'"
+markers = ["legacy: historical two-hand handover checks, excluded from the revised task by default"]

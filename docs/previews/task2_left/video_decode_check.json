@@ -1,0 +1,32 @@
+{
+  "overview.mp4": {
+    "frames": 92,
+    "duration_s": 18.4,
+    "fps": 5.0,
+    "size": [
+      960,
+      720
+    ],
+    "bytes": 197508
+  },
+  "grasp_closeup.mp4": {
+    "frames": 92,
+    "duration_s": 18.4,
+    "fps": 5.0,
+    "size": [
+      640,
+      480
+    ],
+    "bytes": 383214
+  },
+  "observations.mp4": {
+    "frames": 92,
+    "duration_s": 18.4,
+    "fps": 5.0,
+    "size": [
+      1280,
+      960
+    ],
+    "bytes": 615139
+  }
+}

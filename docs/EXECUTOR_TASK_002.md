@@ -1,16 +1,18 @@
-# 给服务器执行 AI：任务 002，三指上下抓握、双手交接与录像
+# 给服务器执行 AI：任务 002 修订版——左手五指抓瓶、右移约 5 cm、放下
 
-## 目标
+**以本修订版为准。旧的“三指上下抓握、双手交接”已由用户取消，不再作为本次执行目标。** 历史说明保存在 `EXECUTOR_TASK_002_HANDOVER_ARCHIVED.md`，旧输出不要删除。
 
-复现脚本教师：**左手用拇指、食指、中指抓瓶身上半部并提起 → 右手用同样三指抓下半部 → 左手逐渐松开并撤离 → 右手独立持瓶 → 就近落桌、松手、撤离**。无名指和小指伸展避让。不要求水平搬运 30 cm。
+## 当前任务
 
-这一任务交付的是可人工评判的仿真运行与录像；不训练 ACT、不批量生成训练集、不连接真实机器人。只有物理检查通过且用户看过录像后，才能决定是否进入下一阶段。真实机器人目前只装左 O6，仿真使用左右官方 O6。
+将绿色药瓶竖直放在机器人正前方中线，左手用拇指、食指、中指、无名指、小指共同抓握，抬起后向机器人右侧移动约 5 cm，再放下、松开、撤手。右臂与右手不参与。
 
-所有服务器文件留在 `/home/yang/ACT`。复用 `/home/yang/ACT/envs/r1-shared`；不要另建实验环境。保留任务一和本任务所有失败运行，不覆盖已有结果。
+握法方向应为拇指/食指侧在上、小指侧在下，掌面对着瓶子，拇指与四指对握。需要保存完整录像供用户确认，不能仅凭程序通过就确认握法正确。
 
-## 1. 更新代码与共享环境
+所有服务器工作放在 `/home/yang/ACT`：仓库 `/home/yang/ACT/R1-`，共享 uv 环境 `/home/yang/ACT/envs/r1-shared`。这次仍由服务器执行 AI 运行；仓库中的本地检查发生在用户运行 Codex 的电脑上，不代表服务器已验收。
 
-先读 `AGENTS.md`、`docs/SCENE_SPEC.md`、`docs/TASK2_DESIGN.md`。确认任务一的 `validation.json`、`motion_check.json` 均通过，并核对模型装配图片。若执行 AI 曾做本地修复，先保存并报告差异，不能强制重置或覆盖。
+## 1. 更新并复用共享环境
+
+先读 `AGENTS.md` 和 `docs/TASK2_LEFT_FIVE_FINGER.md`，确认任务一环境验收通过。检查仓库状态与 remote：
 
 ```bash
 cd /home/yang/ACT/R1-
@@ -18,88 +20,93 @@ git status --short --branch
 git remote -v
 ```
 
-确认 remote 为 `https://github.com/yuanshen571/R1-.git`，工作区干净且没有未处理的本地提交时：
+remote 应为用户仓库 `https://github.com/yuanshen571/R1-.git`。工作区干净且没有未处理的本地提交时：
 
 ```bash
 git pull --ff-only
 bash scripts/setup.sh
 ```
 
-新增依赖仅为锁定的 `imageio-ffmpeg==0.6.0`，负责生成 H.264 MP4；继续使用原共享 uv 环境。它提供录像编码组件，不需要为此升级系统显卡驱动或手动更换系统 Python。
+若存在执行 AI 的未提交修复或本地提交，先保留并报告差异，再作合并；不能强制重置、清空或覆盖。继续使用同一共享环境和冻结锁文件，不新建任务环境，不安装到系统 Python。新任务不增加额外依赖。
 
-## 2. 运行固定场景并保留完整录像
+## 2. 场景与方向核对
+
+- 桌面高 0.79 m，桌子 1×1 m，机器人机身固定，双臂可动但本任务只用左臂。
+- 瓶高 0.12 m、周长 0.20 m，质量 0.12 kg 是原来的暂定值。
+- 瓶子初始 `y=0`，位于机器人中线前；前后位置暂沿用瓶中心距桌前沿 0.15 m。
+- 世界 `+Y` 是机器人左，**向机器人右侧移动为 Y 减少 0.05 m**，不按屏幕左右判断。
+- 默认抬升目标 4 cm，属于可调整动作初值。实际提起高度、瓶底离桌高度、空中横移与最终净位移均需报告。
+- 原场景中的右 O6 是未来装配模型，保持待机、不参与；真实机器人当前只装左 O6，不需要为本任务安装右手。
+
+不要修改手部安装外参来绕过姿态问题。先用左手官方模型和真实存在的五个手臂关节调整姿态；若安装假设有疑点，返回图像与参数证据。
+
+## 3. 执行并录像
 
 ```bash
 MUJOCO_GL=egl bash scripts/task2.sh
 ```
 
-默认记录 25 fps。输出到：
+该入口现在默认运行 `r1_handover.pick_place`，使用 `configs/task2_left_five_finger.yaml`。不要运行旧的 `r1_handover.handover` 来代替本任务。
+
+完成后确认 `result.json` 的 `task` 为 `002_revised_left_five_finger_pick_place`，避免误拿旧交接报告。
+
+输出目录：
 
 ```text
-/home/yang/ACT/outputs/r1-handover/phase2/run_<UTC时间戳>/
+/home/yang/ACT/outputs/r1-handover/phase2-left-five-finger/run_<UTC时间戳>/
 ```
 
-每次运行新建子目录，不覆盖此前结果。初始机器人位形单独写入 `resolved_scene.yaml`；瓶子的实测尺寸、初始位置、桌子位置和头部相机位姿均保持任务一配置。运行时只控制机器人关节，瓶子始终受真实仿真重力和接触作用。
+每次新建目录，成功与失败都保留。默认 25 fps，包含：
 
-返回码 0 表示脚本物理验收通过。返回码 1 表示该次失败：查看 `result.json` 和 `failure.txt`，保留录像及轨迹。不能只看瓶子最终是否落在桌上来判成功。
+- `overview.mp4`：整体动作。
+- `grasp_closeup.mp4`：抓握近景，重点检查掌面/手背、拇指与四指方向及五指接触。
+- `observations.mp4`：头部、左腕、右腕和状态/模拟接触力四格画面。
+- `video_manifest.json`、`stills/`：录像完成情况与阶段图片。
+- `result.json`、`trajectory.npz`、`contacts.jsonl`、`ik_targets.json`：验收、50 Hz 原始状态/目标/力、接触位置和规划点。
+- `resolved_scene.yaml`、`task_config.yaml`、`generated/scene.xml`、`generated/scene_metadata.json`、`provenance.json`：实际参数、模型、提交号与来源。
+- `head_preview_before.png`、`head_preview.png`、`visibility_before.json`、`visibility_after.json`：新中线场景下初始手臂调整前后的可见性。
 
-## 3. 检查交付文件
+返回码 0 表示物理检查通过；返回码 1 表示失败。失败请查看 `result.json` 和 `failure.txt`，保留此前动作的录像，不能把掉落后恰好留在桌上的瓶子算成功。
 
-| 文件 | 用途 |
-|---|---|
-| `overview.mp4` | 960×720 整体录像，检查双臂运动、桌面与完整过程 |
-| `handover_closeup.mp4` | 640×480 固定近景，检查上下三指握法、交接、松手与落桌 |
-| `observations.mp4` | 1280×960 四格录像：头部、左腕、右腕、接触力与阶段说明 |
-| `video_manifest.json` | 录像完成状态、帧率、帧数、时长和轨迹来源 |
-| `stills/` | 各阶段首帧的整体/近景图片 |
-| `head_preview_before.png`、`head_preview.png` | 调整初始手臂前后的头部画面 |
-| `visibility_before.json`、`visibility_after.json` | 瓶子可见轮廓比例，仅衡量当前预览相机内的遮挡 |
-| `result.json` | 每项验收、失败阶段、最大穿透、联动误差、数值警告 |
-| `trajectory.npz` | 50 Hz 原始状态、动作目标、实际控制量、接触力与时间戳 |
-| `contacts.jsonl` | 接触对象、接触位置、瓶子坐标系中的接触高度 |
-| `ik_targets.json` | 教师规划的任务点、手掌方向和关节目标 |
-| `resolved_scene.yaml`、`task_config.yaml` | 该次使用的场景与任务参数 |
-| `generated/scene.xml`、`generated/scene_metadata.json` | 可复现的场景与通道说明 |
-| `provenance.json` | 仓库提交号、是否存在本地改动、输入参数哈希 |
+## 4. 验收要求
 
-录像来自保存的物理轨迹，标注仿真时间和阶段。成功运行显示物理通过、等待人工审核；失败运行明确标注失败。录像导出不会重新跑一套不同的物理过程。准备阶段若尚未成功创建场景，则只有准备错误报告，不应声称生成了动作录像。
+程序应完成以下 9 项检查：
 
-## 4. 图形或录像导出失败时
+1. `initial_head_visibility`：初始瓶子可见轮廓至少 60%。相机仍未标定。
+2. `left_five_finger_grip`：左五指分别有超过 0.15 N 的瓶子法向接触力；食指接触高于小指，拇指与四指径向相对。
+3. `left_lift_free_of_table`：瓶中心上升至少 2.5 cm，瓶底离桌至少 1.5 cm，桌面反力消失，短暂保持时不明显滑落。
+4. `five_fingers_support_lifted_bottle`：提起后仍是五指抓握。
+5. `robot_rightward_motion`：空中向世界 -Y 移动约 5 cm，容许误差 1.2 cm，瓶底仍离桌。
+6. `five_fingers_support_rightward_bottle`：横移后五指仍参与。
+7. `table_support_before_release`：瓶子已有真实桌面支撑并接近直立，之后才松手。
+8. `final_upright_placement_without_hand_support`：手撤离后瓶子直立、完全落在桌面范围内，稳定 2 秒、无手部支撑，末段漂移低于 5 mm。
+9. `right_arm_and_hand_unused`：右臂和右手目标全程不变，右手没有接触瓶子。
 
-保留 `video_error.txt`。先解决 EGL/编码组件问题；原轨迹已经保存，不必重跑动作。使用终端里显示的实际运行目录，替换下列 `run_<UTC时间戳>`：
+全过程还需无 MuJoCo 数值警告，逐物理步穿透不超过 2 mm，手指联动误差不超过 0.03 rad。`physics_passed=true` 且所有检查通过，才算脚本物理验收通过。
 
-```bash
-MUJOCO_GL=egl bash scripts/task2.sh --replay /home/yang/ACT/outputs/r1-handover/phase2/run_<UTC时间戳>
-```
+注意：5 cm 是空中横移动作目标，不是承诺最终放置精确 5 cm；程序另报最终位移和目标误差。松手后漂移仍需满足稳定性要求。瓶子碰撞体简化为圆柱，不包含真实瓶盖、瓶肩与软塑料形变。
 
-重导出放在该次运行的 `replays/<新UTC时间戳>/`，不覆盖原录像。`--physics-only` 只用于诊断，不能代替本任务要求的录像。可用 `--video-fps 5` 快速预览，但服务器正式交付请保留默认 25 fps 版本。
-
-## 5. 验收与人工复核
-
-`result.json` 的 `physics_passed` 必须为 true，所有 `checks` 通过。程序验证：
-
-1. 初始头部相机内瓶子可见轮廓比例至少 60%；相机内外参仍未标定。
-2. 左三指接触均位于瓶子上半部，右三指均位于下半部，每指法向力大于 0.15 N。
-3. 左手提起瓶子至少 4 cm，瓶子脱离桌面；没有物体焊接、传送或关闭重力。
-4. 左手完全撤开后，右手独立持瓶 1 秒；无左手/桌面支撑，位移不超过 12 mm。
-5. 右手释放前瓶子已有桌面支撑；最后两手均撤离，瓶子保持直立、在桌面范围内稳定 2 秒，水平漂移不超过 5 mm。
-6. 全过程逐物理步检查穿透不超过 2 mm、无数值警告、手指联动误差不超过 0.03 rad；50 Hz 接触记录中无名指、小指、掌面不能承担超过 0.15 N 的瓶子接触力。
-
-程序不会自动把 `human_accepted` 或 `dataset_eligible` 改成 true。请把完整近景和整体录像交给用户检查：握法是否符合照片、是否抓得过高、手指是否互相干涉、是否挤压瓶子、落桌是否自然。瓶子当前是等效圆柱碰撞体，没有复刻瓶肩、独立瓶盖和塑料形变；图像相似不等于真实抓握已经验证。
-
-集成检查（同一共享环境，包含“不闭合手指必须失败”的反例）：
+集成检查使用同一共享环境，包含“仅四指闭合不得标成五指抓握”的反例：
 
 ```bash
 source scripts/common.sh
 MUJOCO_GL=egl uv run --project "$R1_REPO" --frozen --inexact --group dev python -m pytest -q
 ```
 
-## 6. 若服务器未复现通过
+历史交接测试默认排除。当前不运行双手交接任务、不训练 ACT、不批量采集训练集、不连接实体机器人。物理通过后 `human_accepted` 和 `dataset_eligible` 仍为 false，交给用户观看录像确认握法。
 
-先返回失败阶段、完整错误、`result.json`、近景录像和本地改动。可在本任务范围内调整暂定的初始姿态、预抓取间距、交接点、上下抓握高度、松手速度与落桌姿态；保留每次配置和结果，修改后复核全部阶段。不得更改用户实测尺寸、增加不存在的腕关节、换型号、增加隐藏物体连接、禁用碰撞或放宽成功定义来制造通过。
+## 5. 录像导出失败时
 
-如果实际几何无法容纳该握法，明确报告不可达或碰撞证据，不把失败片段包装成示例。此阶段不做随机化采集、不训练、不部署实机。
+保留 `video_error.txt`；物理轨迹已经保存，不必重跑动作。修复 EGL 或编码问题后，用实际目录替换占位路径：
 
-## 7. 给用户的最终反馈
+```bash
+MUJOCO_GL=egl bash scripts/task2.sh --replay /home/yang/ACT/outputs/r1-handover/phase2-left-five-finger/run_<UTC时间戳>
+```
 
-请返回：实际提交号和环境版本、运行目录、12 项阶段检查结果、三段录像可访问位置、调整前后头部画面、与默认配置的差异，以及尚未校准的安装/相机参数。明确区分服务器实际运行结果与仓库中的本地检查记录。
+录像重导出放入该次运行的 `replays/<新UTC时间戳>/`，不覆盖原录像。`--physics-only` 仅用于诊断，不能替代录像交付；本机低帧率预览也不能冒充服务器正式 25 fps 录像。
+
+## 6. 允许修复与必须反馈
+
+可以调整暂定的初始手臂姿态、预抓取间距、五指闭合程度、抬升高度、路径点和松手速度，并保留各次参数与结果。不得改用户实测尺寸、增加不存在的自由度、固定/传送瓶子、关闭重力或接触、放宽五指验收来伪造通过。若正确握法无法到达，明确报告不可达、碰撞或安装方向疑点。
+
+最终向用户提供：实际提交号、系统/依赖版本、运行目录、9 项检查结果、三段完整录像、五指抓握和最终落桌截图、实际抬升/空中右移/最终净位移、与默认配置的差异。明确区分本地、服务器和实体机器人验证。
