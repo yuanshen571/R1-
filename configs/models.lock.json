@@ -1,0 +1,379 @@
+{
+  "r1": {
+    "repository": "unitreerobotics/unitree_mujoco",
+    "commit": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
+    "files": [
+      {
+        "path": "LICENSE",
+        "git_blob_sha1": "42d2e648c8881ea075a3bc386c91669290b2e386",
+        "bytes": 1559
+      },
+      {
+        "path": "unitree_robots/r1/R1_C++.xml",
+        "git_blob_sha1": "0cca204eaf0c4e12a8226f4885b64d1b1b46ddaf",
+        "bytes": 32290
+      },
+      {
+        "path": "unitree_robots/r1/meshes/head_pitch_link.STL",
+        "git_blob_sha1": "3c371b007a8b49dfafab00aa6bce0b353126b3ca",
+        "bytes": 279084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/head_yaw_link.STL",
+        "git_blob_sha1": "e4e2812abee067204924f90219edcb251117df21",
+        "bytes": 3448534
+      },
+      {
+        "path": "unitree_robots/r1/meshes/imu_in_pelvis_link.STL",
+        "git_blob_sha1": "d94f406463268b139f783560830300143be0951a",
+        "bytes": 105484
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_A_link.STL",
+        "git_blob_sha1": "3e89e9a6bacdd8532f804989cd5d147ddf4a97b2",
+        "bytes": 31384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_A_rod_link.STL",
+        "git_blob_sha1": "b9b7ec76445b6a9c0e35138c70efbb7c65def88f",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_B_link.STL",
+        "git_blob_sha1": "67f9616153b8fefbf8c61a9ec483ce365740edd8",
+        "bytes": 31384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_B_rod_link.STL",
+        "git_blob_sha1": "b0a19d79ce5671b9bb96f7d702b19ceedea2a0a9",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_constraint_A_link.STL",
+        "git_blob_sha1": "199623e5521b8d9d185fc255af07d98802aee4d9",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_constraint_B_link.STL",
+        "git_blob_sha1": "8506babe088d1e62ab42b83f7ef9441b6d16cab8",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_pitch_link.STL",
+        "git_blob_sha1": "a62f7e7b957c9f27535f6e2eab8bb8c991d8622d",
+        "bytes": 30084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_ankle_roll_link.STL",
+        "git_blob_sha1": "56fd2e5eb7cee428f15bfb262dbe97e6636d3a47",
+        "bytes": 876084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_elbow_link.STL",
+        "git_blob_sha1": "b8a8a3a213d01609b71274c25a0e603d1227fa64",
+        "bytes": 373384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_hip_pitch_link.STL",
+        "git_blob_sha1": "94ffb8ddd14d31cb861583e612cd3848f3905aeb",
+        "bytes": 538084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_hip_roll_link.STL",
+        "git_blob_sha1": "0edf56a77784711437f7eaaa41e3bde96d48bad9",
+        "bytes": 496584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_hip_yaw_link.STL",
+        "git_blob_sha1": "dc6fdf19981c85e8509fcc08628d37fe8a7928b2",
+        "bytes": 873084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_knee_collision.STL",
+        "git_blob_sha1": "31a47b7c9353b76777a4364817696d7762d6fdc0",
+        "bytes": 63284
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_knee_link.STL",
+        "git_blob_sha1": "affdf6a0b541b4fbdaf9da4d43b07ed6040a80f0",
+        "bytes": 898684
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_shoulder_pitch_link.STL",
+        "git_blob_sha1": "c2e12ede1e174953e320b514fac007d4fc73c1c9",
+        "bytes": 420084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_shoulder_roll_link.STL",
+        "git_blob_sha1": "4761ec411b90a2386773f36cd7f2bfd073d995c4",
+        "bytes": 542884
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_shoulder_yaw_link.STL",
+        "git_blob_sha1": "d29b19cf7f0f110476e49d01bfda2b14aef5ff88",
+        "bytes": 649584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/left_wrist_roll_link.STL",
+        "git_blob_sha1": "11a7775fd38003f90439b4776ed4ae9daa6caf38",
+        "bytes": 880984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/pelvis_link.STL",
+        "git_blob_sha1": "ce076f3ea3153e129a2cde2dca74d3285450d782",
+        "bytes": 1911634
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_A_link.STL",
+        "git_blob_sha1": "75964a98b03715232eceb5f2dd74734f27c3f82c",
+        "bytes": 31384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_A_rod_link.STL",
+        "git_blob_sha1": "291ae4655ee6562b37260c019fb3476a811c6909",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_B_link.STL",
+        "git_blob_sha1": "8d52e5b0a1372b8fde58b0aa67b7389a18673728",
+        "bytes": 31384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_B_rod_link.STL",
+        "git_blob_sha1": "f0702c281e6b7ddd51f108ad764cb570cb4e14c2",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_constraint_A_link.STL",
+        "git_blob_sha1": "e482884eae13a9d82810c27ef861b42a0376ac7d",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_constraint_B_link.STL",
+        "git_blob_sha1": "93d8904eb73eed3c51a78e3df7df399dbc0920fd",
+        "bytes": 110984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_pitch_link.STL",
+        "git_blob_sha1": "38bda7089e6f5a8b64f8cc96f6c62b80c309a6ec",
+        "bytes": 30084
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_ankle_roll_link.STL",
+        "git_blob_sha1": "625316e16b00216f3bdd49faf10bda20db134bf9",
+        "bytes": 874584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_elbow_link.STL",
+        "git_blob_sha1": "609da590e45abf8b61f5dcc12f0b16c838ce1ae7",
+        "bytes": 360884
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_hip_pitch_link.STL",
+        "git_blob_sha1": "02c0891f07cca4740e14823c1105b1115f15b754",
+        "bytes": 539584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_hip_roll_link.STL",
+        "git_blob_sha1": "b34060d182f8307da3b6bb97228bdd57fcaa8633",
+        "bytes": 498884
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_hip_yaw_link.STL",
+        "git_blob_sha1": "aa02b544cc0a53ee0fc2ca21ffc9d4ee3ee10a44",
+        "bytes": 864384
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_knee_collision.STL",
+        "git_blob_sha1": "adf3d2fa3ed7af30141fd03b04ab0120d5f0ad5f",
+        "bytes": 63684
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_knee_link.STL",
+        "git_blob_sha1": "d721bc0e5176a32ff627454d99ae182a1159b985",
+        "bytes": 899984
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_shoulder_pitch_link.STL",
+        "git_blob_sha1": "d32039b7b4a7e5641d9536e520302e15edce9bbe",
+        "bytes": 419584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_shoulder_roll_link.STL",
+        "git_blob_sha1": "06d36de01ece39a9ee68608f95ce2e46581098fb",
+        "bytes": 535034
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_shoulder_yaw_link.STL",
+        "git_blob_sha1": "ee47b61573b511c09b18025f6f985c2b1c2ec073",
+        "bytes": 647784
+      },
+      {
+        "path": "unitree_robots/r1/meshes/right_wrist_roll_link.STL",
+        "git_blob_sha1": "7f6c67c15a6a01a35466e35fd5697d332781c485",
+        "bytes": 881784
+      },
+      {
+        "path": "unitree_robots/r1/meshes/torso_collision.stl",
+        "git_blob_sha1": "a4615ba4630c4bf6b335ceb85c9fa464ce5a2e79",
+        "bytes": 206584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/waist_roll_link.STL",
+        "git_blob_sha1": "0b6da874e78993655ba00eb92eceabc76a288f0d",
+        "bytes": 366584
+      },
+      {
+        "path": "unitree_robots/r1/meshes/waist_yaw_link.STL",
+        "git_blob_sha1": "304f8ac492f15346e999457f6ab39fd6b7c30d7f",
+        "bytes": 2082884
+      },
+      {
+        "path": "unitree_robots/r1/scene.xml",
+        "git_blob_sha1": "5e80d08160fc1af0472a2d914b92bfedfb42aa1a",
+        "bytes": 874
+      }
+    ]
+  },
+  "o6": {
+    "repository": "linker-bot/linkerhand-urdf",
+    "commit": "49f26021b0a91ff5c33150df22970c07bb548672",
+    "files": [
+      {
+        "path": "LICENSE",
+        "git_blob_sha1": "913d369e971dfd3cb65a0c73bd5208d0f9091753",
+        "bytes": 11345
+      },
+      {
+        "path": "O6/left/linkerhand_o6_left.urdf",
+        "git_blob_sha1": "ac1a5af9dbe7c067e5a503486ee0386479261576",
+        "bytes": 12681
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_hand_base_link_col.obj",
+        "git_blob_sha1": "fe263715e56aa182444947fda6068699c91ccd47",
+        "bytes": 14164
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_index_distal_col.obj",
+        "git_blob_sha1": "bd4a1446b48f0162877fbf6b67b39aee27fecb42",
+        "bytes": 15067
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_index_proximal_col.obj",
+        "git_blob_sha1": "ed1a036c62cc3ac7e4acb2a5692c541ef0154910",
+        "bytes": 16310
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_middle_distal_col.obj",
+        "git_blob_sha1": "e31b32c12fd70678f59b5d551346c054affd3bf1",
+        "bytes": 15068
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_middle_proximal_col.obj",
+        "git_blob_sha1": "d805e88b023cbf9d97c114ed00cfa42e7d23cc4d",
+        "bytes": 16311
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_pinky_distal_col.obj",
+        "git_blob_sha1": "9662198a35a1ffeb046d081dc30785660f0748ca",
+        "bytes": 15067
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_pinky_proximal_col.obj",
+        "git_blob_sha1": "e3f9c6193087610c513f13bd6edbf70d245487c7",
+        "bytes": 16310
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_ring_distal_col.obj",
+        "git_blob_sha1": "52cd1e45f561ea56caf0ea6189792176bfbca3c8",
+        "bytes": 15066
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_ring_proximal_col.obj",
+        "git_blob_sha1": "6955524a69ded29b4697dbf24c42e38a2093775f",
+        "bytes": 16309
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_thumb_distal_col.obj",
+        "git_blob_sha1": "78667ae5173e3158aa1e8d725bcd5e2550025e31",
+        "bytes": 14134
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_thumb_metacarpals_base2_col.obj",
+        "git_blob_sha1": "0e8bb76096523aa2960d7da8274b769172a9e991",
+        "bytes": 12742
+      },
+      {
+        "path": "O6/left/meshes/collision/lh_thumb_metacarpals_col.obj",
+        "git_blob_sha1": "3d77f9654ea39357fb266146160730772aa7b75c",
+        "bytes": 99680
+      },
+      {
+        "path": "O6/right/linkerhand_o6_right.urdf",
+        "git_blob_sha1": "d124f2fb37b8d3aac14c3647c9017dac9e73d878",
+        "bytes": 12379
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_hand_base_link_col.obj",
+        "git_blob_sha1": "02b6265a253abf790fecbe896d4b10499005273e",
+        "bytes": 14174
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_index_distal_col.obj",
+        "git_blob_sha1": "12d82b0ff6a34184e610cd7e98760fd7720579e2",
+        "bytes": 15077
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_index_proximal_col.obj",
+        "git_blob_sha1": "ee909681430dc6051b8c54b40c3470300618b24c",
+        "bytes": 16307
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_middle_distal_col.obj",
+        "git_blob_sha1": "ecb2790a66ca8aba1f856527efb4896fa4361927",
+        "bytes": 15078
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_middle_proximal_col.obj",
+        "git_blob_sha1": "590a6cf9b17140549ea0f4ceed02a7c3d5c01c19",
+        "bytes": 16308
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_pinky_distal_col.obj",
+        "git_blob_sha1": "d1440321f8707d06d87e23b653b539e0250b2b43",
+        "bytes": 15077
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_pinky_proximal_col.obj",
+        "git_blob_sha1": "4690b8d7d9f30652a7f1869ae356defdcd9e8f5f",
+        "bytes": 16307
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_ring_distal_col.obj",
+        "git_blob_sha1": "f9c7739af081c5ddcb91abc2c2d87f2b3ed1ea0f",
+        "bytes": 15076
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_ring_proximal_col.obj",
+        "git_blob_sha1": "7ea6a2862cac9a26c0d8c7f6de20000e888b0d68",
+        "bytes": 16306
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_thumb_distal_col.obj",
+        "git_blob_sha1": "8dd2d8c7f68da97c3f4c1a4a48e72344c88194db",
+        "bytes": 13971
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_thumb_metacarpals_base2_col.obj",
+        "git_blob_sha1": "8183ce55683c9ad46843e7331d19029e56bc21e2",
+        "bytes": 12755
+      },
+      {
+        "path": "O6/right/meshes/collision/rh_thumb_metacarpals_col.obj",
+        "git_blob_sha1": "c5c65828770ef98a6f118ca1e657535055081ab9",
+        "bytes": 99450
+      }
+    ]
+  }
+}

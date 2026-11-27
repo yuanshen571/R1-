@@ -1,0 +1,59 @@
+{
+  "phase": "environment_only",
+  "completed_handover_demonstrations": 0,
+  "mujoco_version": "3.3.7",
+  "nu": 22,
+  "nq": 39,
+  "nv": 38,
+  "simulation_time": 4.999999999999671,
+  "bottle_initial_pos": [
+    0.343490382552,
+    0.2265,
+    0.852
+  ],
+  "bottle_final_pos": [
+    0.34348853892885955,
+    0.22651687881825067,
+    0.8491051509616141
+  ],
+  "bottle_expected_rest_z": 0.8500000000000001,
+  "bottle_xy_drift_m": 1.697920645444679e-05,
+  "bottle_up_z": 0.9999999662065564,
+  "mimic_max_error_rad": 0.0003880554692455001,
+  "initial_penetrations_over_2mm": [],
+  "final_penetrations_over_2mm": [],
+  "warnings": {},
+  "last_contacts": {
+    "hand_normal_force_N": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "bottle_total_normal_force_N": 1.1782553168090222,
+    "contacts": [
+      {
+        "other_body": "world",
+        "normal_force_N": 1.1782553168090222,
+        "position_world_m": [
+          0.340668136224754,
+          0.2582031294517575,
+          0.7895484396010423
+        ]
+      }
+    ]
+  },
+  "passed": true
+}

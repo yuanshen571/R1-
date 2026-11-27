@@ -1,0 +1,56 @@
+# Units: metres, kilograms, radians. World: +X forward, +Y robot-left, +Z up.
+# Measured values and provisional assumptions are separated in docs/SCENE_SPEC.md.
+table:
+  top_z: 0.79
+  length_x: 1.0
+  width_y: 1.0
+  thickness: 0.04                 # provisional; only the top height was measured
+  front_x: null                  # derive from official torso mesh front plus measured gap
+  gap_to_robot_front: 0.09
+robot:
+  head_top_z: 1.31               # conditional: 0.79 table + previous 0.52 head-to-table
+  home_left: [0.0, 0.25, 0.0, -0.5, 0.0]
+  home_right: [0.0, -0.25, 0.0, -0.5, 0.0]
+  arm_kp: 80
+  arm_kv: 8
+hands:
+  # O6 URDF +Z is wrist->fingers; R1 wrist +X is forearm->hand.
+  # Mount translations and roll need physical/CAD verification. Photos alone are not calibration.
+  left:
+    pos: [0.075, 0.0, 0.0]
+    rpy: [0.0, 1.5707963267948966, 0.0]
+  right:
+    pos: [0.075, 0.0, 0.0]
+    rpy: [0.0, 1.5707963267948966, 0.0]
+  kp: 3.0                       # simulation tuning, not an O6 hardware gain specification
+  kv: 0.12
+  force_limit: 1.0               # provisional actuator torque limit, N*m
+  friction: [0.8, 0.005, 0.0001]
+bottle:
+  height: 0.12
+  circumference: 0.20
+  mass: 0.12                    # provisional: user reported "a little over 100 grams"
+  x: null                       # derive from table front edge
+  edge_distance: 0.15
+  y: 0.2265                     # conditional estimate from 0.33 diagonal and 0.24 fore-aft distance
+  friction: [0.6, 0.005, 0.0001]
+  spawn_clearance: 0.002
+simulation:
+  timestep: 0.002
+  seed: 7
+  contact_rate_hz: 20
+cameras:
+  # Preview pinhole cameras ONLY. They do not reproduce R1 fisheye optics or actual calibration.
+  preview_fovy: 80
+  wrist_fovy: 70
+  wrist_pos_in_hand: [-0.08, 0.0, -0.025]
+  wrist_xyaxes: [0, 1, 0, 0.4, 0, -0.9]
+  head_front_clearance: 0.03
+  head_top_offset: 0.07
+  width: 640
+  height: 480
+task:
+  name: left_pick_right_receive_place
+  fixed_place_displacement: null
+  # First release left hand only after right-hand grip is verified in a later collection stage.
+  stage: environment_only
