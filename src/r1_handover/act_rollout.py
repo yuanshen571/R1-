@@ -27,6 +27,7 @@ from .dataset import LEFT
 from .recording import render_recording
 from .runtime import Scene
 from .scene import ROOT, build
+from .sampling import sample_offset
 
 UNUSED = np.r_[np.arange(5, 10), np.arange(16, 22)]
 
@@ -36,7 +37,7 @@ def select_offset(index, seed):
     bounds = np.asarray(index['position_range_m'])
     old = np.asarray([e['offset_xy_m'] for e in index['episodes']])
     for _ in range(1000):
-        candidate = rng.uniform(-bounds, bounds)
+        candidate = sample_offset(rng, bounds, index.get('sampling_region', 'rectangle'), index.get('position_radius_m'))
         if np.min(np.linalg.norm(old-candidate, axis=1)) > 1e-6:
             return candidate
     raise ValueError('Could not select a new initial bottle position within the collected range')
@@ -62,6 +63,8 @@ def fresh_scene(index, out, seed):
     if not np.allclose(scene.data.qpos[qa], index['fixed_initial_left_qpos_rad'], atol=1e-7):
         raise ValueError('Rollout initial left-side state differs from training home')
     write_json(out/'initial_condition.json', {'seed': seed, 'offset_xy_m': offset.tolist(),
+               'sampling_region': index.get('sampling_region', 'rectangle'),
+               'position_radius_m': index.get('position_radius_m'),
                'within_training_range': True, 'different_from_all_training_offsets_by_more_than_m': 1e-6,
                'new_physics_instance': True, 'same_geometry_and_cameras': True,
                'no_teacher_or_ik': True})

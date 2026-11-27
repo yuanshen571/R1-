@@ -35,3 +35,5 @@ rollout:
   duration_s: 22.0
   video_fps: 25
 expected_task_profile: leftward_12cm_forward_wrist_v1
+expected_sampling_region: disk
+expected_position_radius_m: 0.02

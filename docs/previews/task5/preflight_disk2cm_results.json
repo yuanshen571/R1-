@@ -1,0 +1,228 @@
+{
+  "task_profile": "leftward_12cm_forward_wrist_v1",
+  "sampling_region": "disk",
+  "position_radius_m": 0.02,
+  "position_range_m": [
+    0.02,
+    0.02
+  ],
+  "fixed_home_left": [
+    0.07024459990089119,
+    -0.13690956247544175,
+    0.3096396694510659,
+    -0.10670696119581614,
+    -1.4621298005805485
+  ],
+  "kind": "scripted physical preflight, not ACT or a success-rate estimate",
+  "passed": false,
+  "probes": [
+    {
+      "offset_xy_m": [
+        0.0,
+        0.0
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.660000000000537,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0018226032580903465,
+      "max_mimic_error_rad": 0.004932799927517051,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        0.014142135623730949,
+        0.014142135623730949
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.660000000000537,
+      "checks_passed": 9,
+      "max_penetration_m": 0.001823271859104911,
+      "max_mimic_error_rad": 0.004951488387112568,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        -0.014142135623730949,
+        -0.014142135623730949
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.60000000000057,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0017979788808709337,
+      "max_mimic_error_rad": 0.005004897161030253,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        0.014142135623730949,
+        -0.014142135623730949
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.340000000000714,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0018031453729369703,
+      "max_mimic_error_rad": 0.005013499278497591,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        -0.014142135623730949,
+        0.014142135623730949
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.78000000000047,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0018280302540053643,
+      "max_mimic_error_rad": 0.006569524443919228,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        0.02,
+        0.0
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.62000000000056,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0018160225155122568,
+      "max_mimic_error_rad": 0.005013414450416698,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        -0.02,
+        0.0
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.820000000000448,
+      "checks_passed": 9,
+      "max_penetration_m": 0.0018288121828503195,
+      "max_mimic_error_rad": 0.006104644601917175,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        0.0,
+        0.02
+      ],
+      "physics_passed": false,
+      "failure": "InfeasiblePose: left unreachable: point=[0.31093308187491414, 0.06743175347500918, 0.8899707491505885], position_error_m=0.0018257, axis_error=0.050188",
+      "last_stage": "carry_robot_left_5cm",
+      "duration_s": 9.659999999999895,
+      "checks_passed": 4,
+      "max_penetration_m": 0.0018336420669535591,
+      "max_mimic_error_rad": 0.004920387710706464,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "offset_xy_m": [
+        0.0,
+        -0.02
+      ],
+      "physics_passed": true,
+      "failure": null,
+      "last_stage": "final_bottle_stable_hands_clear",
+      "duration_s": 18.480000000000636,
+      "checks_passed": 9,
+      "max_penetration_m": 0.001804498624008542,
+      "max_mimic_error_rad": 0.004942714033601692,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "passed_count": 8
+}

@@ -99,6 +99,8 @@ def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
              'simulation_scene_config': yaml.safe_load((batch/'reference/resolved_scene.yaml').read_text()),
              'simulation_task_config': yaml.safe_load((batch/episodes[0]['path']/'task_config.yaml').read_text()),
              'position_range_m': manifest['config']['position_range_m'],
+             'sampling_region': manifest['config'].get('sampling_region', 'rectangle'),
+             'position_radius_m': manifest['config'].get('position_radius_m'),
              'episodes': rows}
     if authorized_pipeline:
         from .pipeline_checks import AUTHORIZATION, PROFILE

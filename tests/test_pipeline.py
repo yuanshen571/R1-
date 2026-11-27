@@ -48,11 +48,13 @@ def test_all_100_really_have_training_split(tmp_path):
 def test_new_index_requires_new_training_profile_and_horizon():
     task, scene = profiles()
     scene['bottle']['y'] = 0.  # Index stores the resolved common-home reference scene.
-    index = {'task_profile': PROFILE, 'simulation_task_config': task, 'simulation_scene_config': scene}
+    index = {'task_profile': PROFILE, 'simulation_task_config': task, 'simulation_scene_config': scene,
+             'sampling_region': 'disk', 'position_radius_m': .02}
     cfg = yaml.safe_load((ROOT/'configs/task5_act.yaml').read_text())
     check_training_profile(index, cfg)
     with pytest.raises(ValueError): check_training_profile({}, cfg)
     with pytest.raises(ValueError): check_training_profile(index, {})
+    with pytest.raises(ValueError): check_training_profile({**index, 'sampling_region': 'rectangle'}, cfg)
     cfg['rollout']['duration_s'] = 18.2
     with pytest.raises(ValueError): check_training_profile(index, cfg)
 
@@ -60,6 +62,7 @@ def test_new_index_requires_new_training_profile_and_horizon():
 def preflight_fixture(path, cfg):
     # Synthetic receipt exercises admission logic, NOT physics validation.
     report = {'task_profile': PROFILE, 'passed': True, 'source_hashes': source_hashes(),
+              'sampling_region': cfg.get('sampling_region', 'rectangle'), 'position_radius_m': cfg.get('position_radius_m'),
               'position_range_m': cfg['position_range_m'], 'probes': [{'physics_passed': True}]*9}
     path.write_text(json.dumps(report))
     return report
@@ -69,7 +72,8 @@ def test_preflight_failure_range_and_changed_source_are_rejected(tmp_path):
     cfg = yaml.safe_load((ROOT/'configs/task5_collect.yaml').read_text())
     p = tmp_path/'preflight.json'; report = preflight_fixture(p, cfg)
     read_preflight(p, cfg)
-    for change in [dict(passed=False), dict(position_range_m=[.02, .02]), dict(source_hashes={}),
+    for change in [dict(passed=False), dict(position_range_m=[.003, .005]), dict(source_hashes={}),
+                   dict(sampling_region='rectangle', position_radius_m=None),
                    dict(probes=[{'physics_passed': True}]*8+[{'physics_passed': False}])]:
         p.write_text(json.dumps({**report, **change}))
         with pytest.raises(ValueError): read_preflight(p, cfg)
@@ -113,3 +117,31 @@ def test_pipeline_authorization_is_not_misreported_as_human_review(tmp_path, mon
     with pytest.raises(ValueError):
         act_data.approve_batch(batch, tmp_path/'wrong_approval', local_check=True, authorized_pipeline=True)
     assert not (tmp_path/'wrong_approval').exists()
+
+
+def test_disk_boundary_and_uniform_area_sampling():
+    from r1_handover.collect import position_for_attempt
+    from r1_handover.sampling import in_region
+    cfg = yaml.safe_load((ROOT/'configs/task5_collect.yaml').read_text())
+    assert cfg['sampling_region'] == 'disk' and cfg['position_radius_m'] == .02
+    points = np.array([position_for_attempt(i, cfg['seed'], cfg['position_range_m'],
+                       cfg['sampling_region'], cfg['position_radius_m']) for i in range(4096)])
+    assert np.array_equal(points[0], [0., 0.])
+    assert np.allclose(np.linalg.norm(points[1:9], axis=1), .02)
+    assert len(np.unique(points[:9], axis=0)) == 9
+    assert np.all(np.linalg.norm(points, axis=1) <= .02+1e-12)
+    assert .22 < np.mean(np.linalg.norm(points[9:], axis=1) < .01) < .28
+    assert all(in_region(p, cfg) for p in points)
+    assert not in_region([.02, .02], cfg)  # Square corner is outside this circle.
+    replay = position_for_attempt(100, cfg['seed'], cfg['position_range_m'], 'disk', .02)
+    assert np.array_equal(replay, points[100])
+
+
+def test_rollout_new_position_stays_in_same_disk():
+    pytest.importorskip('torch')
+    from r1_handover.act_rollout import select_offset
+    cfg = yaml.safe_load((ROOT/'configs/task5_collect.yaml').read_text())
+    index = {**cfg, 'episodes': [{'offset_xy_m': [0., 0.]}]}
+    for seed in range(100):
+        offset = select_offset(index, seed)
+        assert 1e-6 < np.linalg.norm(offset) <= .02

@@ -10,6 +10,7 @@ import yaml
 
 from .scene import ROOT
 from .task_motion import lateral_motion
+from .sampling import in_region
 
 PROFILE = 'leftward_12cm_forward_wrist_v1'
 AUTHORIZATION = 'user_authorized_new_leftward_collection_and_training'
@@ -39,6 +40,10 @@ def check_training_profile(index, config):
     if actual != expected and (actual is not None or expected is not None):
         raise ValueError('Training task profile mismatch: use new leftward data AND task5_act.yaml')
     if expected == PROFILE:
+        if config.get('expected_sampling_region') is not None and (
+                index.get('sampling_region') != config['expected_sampling_region'] or
+                index.get('position_radius_m') != config['expected_position_radius_m']):
+            raise ValueError('Training sampling region/radius mismatch; use the newly collected disk dataset')
         task = deepcopy(index['simulation_task_config'])
         task['scene']['bottle_y'] = index['simulation_scene_config']['bottle']['y']
         check_profile(task, index['simulation_scene_config'])
@@ -53,6 +58,8 @@ def read_preflight(path, cfg):
     if (report.get('task_profile') != PROFILE or not report.get('passed')
             or len(report.get('probes', [])) != 9 or not all(r['physics_passed'] for r in report['probes'])
             or report['position_range_m'] != cfg['position_range_m']
+            or report.get('sampling_region', 'rectangle') != cfg.get('sampling_region', 'rectangle')
+            or report.get('position_radius_m') != cfg.get('position_radius_m')
             or report['source_hashes'] != source_hashes()):
         raise ValueError('A successful, current nine-position preflight with matching range is required')
     return report, {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
@@ -74,10 +81,13 @@ def preflight(config, output):
     scene = prepare(ROOT/cfg['scene_config'], task, reference)
     home = scene.metadata['config']['robot']['home_left']
     report = {'task_profile': PROFILE, 'passed': False, 'position_range_m': cfg['position_range_m'],
+              'sampling_region': cfg.get('sampling_region', 'rectangle'),
+              'position_radius_m': cfg.get('position_radius_m'),
               'fixed_home_left': home, 'source_hashes': source_hashes(), 'probes': [],
               'kind': 'scripted physical preflight, not ACT or a success-rate estimate'}
     for i in range(9):
-        offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'])
+        offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'],
+                                      cfg.get('sampling_region', 'rectangle'), cfg.get('position_radius_m'))
         result = run_attempt(output/f'probe_{i:02d}', cfg, task, scene_cfg, home,
                              offset, f'preflight_{i:02d}', export=False)
         result['offset_xy_m'] = offset.tolist()
@@ -116,7 +126,7 @@ def check_batch_profile(batch, manifest):
         task = yaml.safe_load((path/'task_config.yaml').read_text())
         resolved = yaml.safe_load((path/'resolved_scene.yaml').read_text())
         dx, dy = episode['offset_xy_m']
-        if (abs(dx) > cfg['position_range_m'][0]+1e-10 or abs(dy) > cfg['position_range_m'][1]+1e-10
+        if (not in_region([dx, dy], cfg)
                 or abs(task['scene']['bottle_y']-dy) > 1e-10
                 or abs(resolved['bottle']['y']-dy) > 1e-10
                 or abs(resolved['bottle']['edge_distance']-(.12+dx)) > 1e-10):

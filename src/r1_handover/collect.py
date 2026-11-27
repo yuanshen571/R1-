@@ -20,6 +20,7 @@ from .dataset import export_episode, validate_episode
 from .pick_place import LeftPickTeacher, prepare
 from .recording import render_recording
 from .scene import ROOT
+from .sampling import sample_offset
 
 
 def write_json(path, data):
@@ -89,11 +90,14 @@ class VisionTeacher(LeftPickTeacher):
         return result
 
 
-def position_for_attempt(index, seed, ranges):
+def position_for_attempt(index, seed, ranges, region='rectangle', radius=None):
     grid = [(0, 0), (1, 1), (-1, -1), (1, -1), (-1, 1), (1, 0), (-1, 0), (0, 1), (0, -1)]
     if index < len(grid):
+        if region == 'disk':
+            vector = np.asarray(grid[index], dtype=float)
+            return vector/np.linalg.norm(vector)*radius if np.any(vector) else np.zeros(2)
         return np.asarray(grid[index])*ranges
-    return np.random.default_rng(np.random.SeedSequence([seed, index])).uniform(-np.asarray(ranges), ranges)
+    return sample_offset(np.random.default_rng(np.random.SeedSequence([seed, index])), ranges, region, radius)
 
 
 def run_attempt(out, cfg, task, scene_cfg, fixed_home, offset, episode_id, export=True):
@@ -205,6 +209,14 @@ def validate_config(cfg):
         raise ValueError('Invalid video FPS or JPEG quality')
     if len(cfg['position_range_m']) != 2 or not all(0 < x <= .02 for x in cfg['position_range_m']):
         raise ValueError('Position ranges must be positive and at most 2 cm')
+    region = cfg.get('sampling_region', 'rectangle')
+    if region not in ('rectangle', 'disk'):
+        raise ValueError('sampling_region must be rectangle or disk')
+    if region == 'disk':
+        radius = cfg.get('position_radius_m', 0.)
+        if not (np.isfinite(radius) and 0 < radius <= .02 and
+                np.allclose(cfg['position_range_m'], [radius, radius], atol=1e-12, rtol=0)):
+            raise ValueError('Disk radius must be positive, at most 2 cm, and match the XY bounding ranges')
     if cfg['splits'] not in ([80, 10, 10], [100, 0, 0]):
         raise ValueError('Supported whole-episode splits: historical 80/10/10 or new 100/0/0')
 
@@ -312,7 +324,8 @@ def main():
         try:
             while len(manifest['episodes']) < cfg['count'] and len(manifest['attempts']) < cfg['max_attempts']:
                 i = len(manifest['attempts'])
-                offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'])
+                offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'],
+                                              cfg.get('sampling_region', 'rectangle'), cfg.get('position_radius_m'))
                 attempt = out/f'attempts/attempt_{i:04d}'
                 episode_id = f'episode_{len(manifest["episodes"]):04d}'
                 entry = {'attempt': i, 'episode_id': episode_id, 'offset_xy_m': offset.tolist(),

@@ -5,9 +5,11 @@ max_attempts: 300
 seed: 20261128
 task_config: configs/task2_left_five_finger.yaml
 scene_config: configs/scene.yaml
+sampling_region: disk
+position_radius_m: 0.02
 position_range_m:
-- 0.003
-- 0.005
+- 0.02
+- 0.02
 image_fps: 25
 state_hz: 50
 image_width: 640
