@@ -1,0 +1,35 @@
+{
+  "negative_control_physics_passed": false,
+  "failure": "StageFailure: left_upper_three_finger_grip",
+  "replay_completed": true,
+  "original_2fps_videos_retained": true,
+  "default_25fps_replay": {
+    "overview.mp4": {
+      "frames": 123,
+      "seconds": 4.92,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "handover_closeup.mp4": {
+      "frames": 123,
+      "seconds": 4.92,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames": 123,
+      "seconds": 4.92,
+      "fps": 25.0,
+      "size": [
+        1280,
+        960
+      ]
+    }
+  }
+}

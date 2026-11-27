@@ -1,0 +1,15 @@
+{
+  "completed": true,
+  "fps": 5,
+  "frames": 132,
+  "simulated_duration_s": 26.239999999996336,
+  "playback_duration_s": 26.4,
+  "files": [
+    "overview.mp4",
+    "handover_closeup.mp4",
+    "observations.mp4"
+  ],
+  "source": "trajectory.npz: sampled saved physics states, no simulated object edits",
+  "human_review_required": true,
+  "trajectory_path": "/home/yang/Chatgpt/\u7075\u5de7\u624b/R1-/outputs/phase2-local/run_20261127T040133_016819Z/trajectory.npz"
+}

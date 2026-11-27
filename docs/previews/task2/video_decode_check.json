@@ -1,0 +1,32 @@
+{
+  "overview.mp4": {
+    "frames": 132,
+    "duration_s": 26.4,
+    "fps": 5.0,
+    "size": [
+      960,
+      720
+    ],
+    "bytes": 301239
+  },
+  "handover_closeup.mp4": {
+    "frames": 132,
+    "duration_s": 26.4,
+    "fps": 5.0,
+    "size": [
+      640,
+      480
+    ],
+    "bytes": 558602
+  },
+  "observations.mp4": {
+    "frames": 132,
+    "duration_s": 26.4,
+    "fps": 5.0,
+    "size": [
+      1280,
+      960
+    ],
+    "bytes": 1069724
+  }
+}

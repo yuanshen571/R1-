@@ -1,6 +1,6 @@
 # R1 专业版 F + 双 O6：MuJoCo 双手交接环境
 
-第一阶段：把机器人、两只灵巧手、桌子和药瓶装进可运行的 MuJoCo 场景，核对模型、接触、控制通道和预览图。**本阶段没有完成交接示例，也没有训练 ACT。**
+任务一提供可运行的 MuJoCo 场景；任务二加入脚本控制的三指抓取、交接、落桌、物理验收与完整录像。**尚未训练 ACT，也未完成实机部署。**
 
 任务已确定为：**左手抓起瓶子 → 右手接稳 → 左手退出 → 右手就近放下**。不要求搬运 30 cm。真实机器人当前只装左手，用户后续会安装右手。
 
@@ -10,7 +10,21 @@
 
 ## 给服务器执行 AI
 
-直接执行 [任务单 001](docs/EXECUTOR_TASK_001.md)，并阅读 [场景与参数依据](docs/SCENE_SPEC.md)。所有服务器文件均放在 `/home/yang/ACT` 下。
+环境已搭好时执行 **[任务单 002](docs/EXECUTOR_TASK_002.md)**。任务二按用户照片：左手抓上半部、右手抓下半部，均用拇指、食指、中指。代码与录像说明见 [任务二设计](docs/TASK2_DESIGN.md)。
+
+```bash
+cd /home/yang/ACT/R1-
+bash scripts/setup.sh
+MUJOCO_GL=egl bash scripts/task2.sh
+```
+
+输出：`/home/yang/ACT/outputs/r1-handover/phase2/run_<UTC时间戳>/`。包含整体、交接近景、头部/腕部观察三段 MP4，以及逐阶段检查与原始轨迹。失败运行也保留；物理通过后仍需用户看录像审核。
+
+[任务二本地检查](docs/LOCAL_VALIDATION_TASK2.md)：固定场景全流程和 12 项阶段检查已通过，服务器仍需独立复现。
+
+![任务二阶段画面：等待用户审核握法](docs/previews/task2/stages.png)
+
+从头搭环境时执行 [任务单 001](docs/EXECUTOR_TASK_001.md)，并阅读 [场景与参数依据](docs/SCENE_SPEC.md)。所有服务器文件均放在 `/home/yang/ACT` 下。
 
 ```bash
 cd /home/yang/ACT/R1-

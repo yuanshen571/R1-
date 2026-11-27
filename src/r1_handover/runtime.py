@@ -74,7 +74,9 @@ class Scene:
                 if name.startswith(prefix):
                     region = next((f for f in FINGERS[1:] if f in name), 'palm')
                     hands[side_index, FINGERS.index(region)] += force
-            records.append({'other_body': name, 'normal_force_N': force, 'position_world_m': contact.pos.tolist()})
+            records.append({'other_body': name, 'other_geom': mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_GEOM, other),
+                            'normal_force_N': force, 'position_world_m': contact.pos.tolist(),
+                            'position_bottle_m': ((contact.pos-self.data.xpos[self.bottle_body]) @ self.data.xmat[self.bottle_body].reshape(3,3)).tolist()})
         return {'hand_normal_force_N': hands.tolist(), 'bottle_total_normal_force_N': total, 'contacts': records}
 
     def penetration_report(self, threshold=0.002):

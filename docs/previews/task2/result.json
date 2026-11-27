@@ -1,0 +1,200 @@
+{
+  "task": "002_scripted_contact_handover",
+  "physics_passed": true,
+  "human_accepted": false,
+  "dataset_eligible": false,
+  "ACT_training_started": false,
+  "failure": null,
+  "last_stage": "final_settle_hands_clear",
+  "simulation_seconds": 26.239999999996336,
+  "checks": [
+    {
+      "name": "initial_head_visibility",
+      "time": 0.6000000000000004,
+      "passed": true,
+      "visible_pixels": 6154,
+      "unoccluded_pixels_in_frame": 6170,
+      "visible_fraction": 0.9974068071312804,
+      "calibration": "UNVERIFIED_PREVIEW_ONLY",
+      "note": "Ratio measures occlusion within the image; not a camera calibration or detector score."
+    },
+    {
+      "name": "left_upper_three_finger_grip",
+      "time": 4.899999999999682,
+      "passed": true,
+      "forces_N": [
+        0.0,
+        3.386446658546536,
+        1.8293937741850006,
+        1.713687249422911,
+        0.0,
+        0.0
+      ],
+      "finger_contact_band_z_m": {
+        "thumb": 0.03855368568807023,
+        "index": 0.03553524097584527,
+        "middle": 0.05509035552219807
+      },
+      "desired_band": "upper",
+      "palm_contact_N": 0.0
+    },
+    {
+      "name": "left_lift_clear_table",
+      "time": 6.799999999999473,
+      "passed": true,
+      "height_gain_m": 0.07666382817516615,
+      "table_force_N": 0
+    },
+    {
+      "name": "left_lift_grip",
+      "time": 6.799999999999473,
+      "passed": true,
+      "forces_N": [
+        0.0,
+        3.633297209742203,
+        1.837327615914311,
+        1.6612445052568705,
+        0.0,
+        0.0
+      ],
+      "finger_contact_band_z_m": {
+        "thumb": 0.03855672814701599,
+        "index": 0.035312705276134386,
+        "middle": 0.05481223686795795
+      },
+      "desired_band": "upper",
+      "palm_contact_N": 0.0
+    },
+    {
+      "name": "left_upper_at_handover",
+      "time": 9.539999999999855,
+      "passed": true,
+      "forces_N": [
+        0.0,
+        3.641200583962272,
+        1.8989477096123735,
+        1.5892971802781906,
+        0.0,
+        0.0
+      ],
+      "finger_contact_band_z_m": {
+        "thumb": 0.03823761415827614,
+        "index": 0.0346395395510004,
+        "middle": 0.054069897523700484
+      },
+      "desired_band": "upper",
+      "palm_contact_N": 0.0
+    },
+    {
+      "name": "right_lower_three_finger_grip",
+      "time": 13.240000000001091,
+      "passed": true,
+      "forces_N": [
+        0.0,
+        3.0111100922532854,
+        1.8942170407460412,
+        1.8528511486674637,
+        0.0,
+        0.0
+      ],
+      "finger_contact_band_z_m": {
+        "thumb": -0.045019553295417555,
+        "index": -0.04465960072825011,
+        "middle": -0.0250079830571383
+      },
+      "desired_band": "lower",
+      "palm_contact_N": 0.0
+    },
+    {
+      "name": "right_independent_support",
+      "time": 16.840000000001545,
+      "passed": true,
+      "drift_m": 0.00015826112113586141,
+      "max_left_force_N": 0.0
+    },
+    {
+      "name": "right_lower_after_left_withdraw",
+      "time": 16.840000000001545,
+      "passed": true,
+      "forces_N": [
+        0.0,
+        3.7109404584094214,
+        1.866593315271553,
+        1.6733875754146676,
+        0.0,
+        0.0
+      ],
+      "finger_contact_band_z_m": {
+        "thumb": -0.04093544022228861,
+        "index": -0.04463839318132586,
+        "middle": -0.02517797527955721
+      },
+      "desired_band": "lower",
+      "palm_contact_N": 0.0
+    },
+    {
+      "name": "bottle_upright_before_place",
+      "time": 17.84000000000099,
+      "passed": true,
+      "bottle_up_z": 0.9999509055704706
+    },
+    {
+      "name": "table_support_before_right_release",
+      "time": 21.139999999999162,
+      "passed": true,
+      "table_normal_force_N": 0.6246082231636774,
+      "bottle_up_z": 0.990325667662607
+    },
+    {
+      "name": "final_upright_unsupported_by_hands",
+      "time": 26.239999999996336,
+      "passed": true,
+      "final_bottle_pos": [
+        0.3293535905081296,
+        -0.008278068000002902,
+        0.8491388933047795
+      ],
+      "xy_drift_m": 0.0001488226947332181,
+      "max_hand_force_N": 0.0
+    },
+    {
+      "name": "three_fingers_only_over_recorded_run",
+      "time": 26.239999999996336,
+      "passed": true,
+      "unwanted_finger_peak_N": 0.0,
+      "palm_peak_N": 0.0,
+      "sample_rate_hz": 50.0
+    }
+  ],
+  "max_penetration_m": 0.0017990483598704391,
+  "worst_contact": {
+    "time": 0.04600000000000003,
+    "stage": "settle_initial",
+    "geoms": [
+      "bottle_collision",
+      "table_top"
+    ],
+    "depth_m": 0.0017990483598704391
+  },
+  "max_mimic_error_rad": 0.005702967445814888,
+  "numeric_warnings": {},
+  "camera_calibration": "UNVERIFIED_PREVIEW_ONLY",
+  "mount_calibration": "PROVISIONAL",
+  "teacher_uses_object_ground_truth": true,
+  "tactile_type": "simulated_contact_normal_force_N_not_O6_pressure",
+  "arm_control": "bounded position actuators with model bias feedforward",
+  "simulator_version": "3.3.7",
+  "noslip_iterations": 3,
+  "python_version": "3.11.17",
+  "numpy_version": "2.2.6",
+  "trajectory_sha256": "db05d680b11be8e378bf76e8229cfafefb55f8e0b81738212706eaa3f4f7f8bc",
+  "human_review_focus": [
+    "actual grip shape",
+    "left upper / right lower contact",
+    "no hand/table interference",
+    "no excessive squeezing",
+    "stable release",
+    "uncalibrated camera and mount assumptions"
+  ],
+  "note": "Physics pass requires subsequent human video review; this is not an ACT dataset."
+}

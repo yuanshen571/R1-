@@ -125,7 +125,7 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
     if not source_path.exists():
         raise FileNotFoundError("Official models missing; run scripts/fetch_models.py first")
     scene = ET.parse(source_path).getroot()
-    scene.set("model", "R1_5DOF_dual_O6_fixed_base_phase1")
+    scene.set("model", "R1_5DOF_dual_O6_fixed_base_"+config['task']['stage'])
     scene.find("compiler").attrib.update(meshdir="", angle="radian", autolimits="true")
     for mesh in scene.find("asset").findall("mesh"):
         mesh.set("file", str((source_path.parent / "meshes" / mesh.get("file")).resolve()))
@@ -171,7 +171,8 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
     option = scene.find("option")
     if option is None:
         option = element(scene, "option")
-    option.attrib.update(timestep=str(config['simulation']['timestep']), gravity="0 0 -9.81", integrator="implicitfast", cone="elliptic", iterations="100")
+    option.attrib.update(timestep=str(config['simulation']['timestep']), gravity="0 0 -9.81", integrator="implicitfast", cone="elliptic", iterations="100",
+                         noslip_iterations=str(config['simulation'].get('noslip_iterations', 0)))
     element(scene, "visual")
     element(scene.find("visual"), "global", offwidth="1280", offheight="960")
     element(scene.find("visual"), "headlight", ambient="0.4 0.4 0.4", diffuse="0.7 0.7 0.7", specular="0.15 0.15 0.15")
@@ -240,13 +241,32 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
             if not model.jnt_range[jid, 0] <= angle <= model.jnt_range[jid, 1]:
                 raise ValueError(f"Home angle outside range: {side}_{suffix}")
             qpos[model.jnt_qposadr[jid]] = angle
+    for c in channels[10:]:
+        side = c['name'].split('_')[0]
+        values = config['hands'].get(f'home_{side}', [0]*6)
+        idx = HAND_SUFFIXES.index(c['name'][len(side)+1:])
+        fraction = values[idx]
+        if not 0 <= fraction <= 1:
+            raise ValueError('Hand home fractions must be within [0,1]')
+        jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, c['joint'])
+        lo, hi = c['joint_range_rad']
+        qpos[model.jnt_qposadr[jid]] = lo+fraction*(hi-lo)
+    # Initial dependent joints must match the configured preshape, without a startup snap.
+    for hand in hands:
+        for j in hand.findall('joint'):
+            mimic = j.find('mimic')
+            if mimic is None:
+                continue
+            a = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j.get('name'))
+            b = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, mimic.get('joint'))
+            qpos[model.jnt_qposadr[a]] = float(mimic.get('offset',0))+float(mimic.get('multiplier',1))*qpos[model.jnt_qposadr[b]]
     home_ctrl = [float(qpos[model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, c['joint'])]]) for c in channels]
     keyframe = element(scene, "keyframe")
     element(keyframe, "key", name="home", qpos=fmt(qpos), ctrl=fmt(home_ctrl))
     ET.indent(scene)
     ET.ElementTree(scene).write(path, encoding="utf-8", xml_declaration=True)
     metadata = {
-        'phase': 'environment_only', 'config': config, 'config_sha256': hashlib.sha256(config_path.read_bytes()).hexdigest(),
+        'phase': config['task']['stage'], 'config': config, 'config_sha256': hashlib.sha256(config_path.read_bytes()).hexdigest(),
         'model_sources': json.loads((ROOT/'configs/models.lock.json').read_text()),
         'channels': channels, 'pelvis_world_pos': pos, 'table_front_x': front_x,
         'bottle_radius_m': radius, 'bottle_initial_pos': [bx,bottle['y'],bz],

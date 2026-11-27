@@ -1,0 +1,37 @@
+# Task-space points in metres; all grip/servo parameters are simulation tuning, not calibration.
+control_dt: 0.02
+noslip_iterations: 3
+grasp:
+  left_offset_in_hand: [0.0514, -0.016, 0.0899]
+  right_offset_in_hand: [0.0514, 0.016, 0.0899]
+  upper_band_z: 0.045
+  lower_band_z: -0.035
+  open: [0.0, 0.773, 0.10, 0.10, 0.0, 0.0]
+  release: [0.0, 0.773, 0.0, 0.0, 0.0, 0.0]
+  closed: [0.27, 0.773, 0.48, 0.51, 0.0, 0.0]
+  left_clearance: [0.0, 0.09, 0.12]
+  left_pregrasp_above: 0.12
+  right_park_anchor: [0.324, -0.15, 0.90]
+  right_approach_below: 0.08
+handover:
+  bottle_center: [0.33, 0.0, 1.05]
+  lift_height: 0.08
+place:
+  xy: [0.33, 0.0]             # place beneath handover; no additional lateral transfer target
+  forward_tilt_rad: 0.15       # small forearm-down tilt for five-axis reach and tabletop clearance
+  support_timeout: 4.0
+validation:
+  initial_visibility_min: 0.60
+  minimum_finger_force_N: 0.15
+  unwanted_finger_force_N: 0.15
+  max_penetration_m: 0.002
+  minimum_upright_z: 0.95
+  max_hold_drift_m: 0.012
+  max_final_xy_drift_m: 0.005
+  independent_hold_seconds: 1.0
+video:
+  fps: 25
+  overview_size: [960, 720]
+  detail_size: [640, 480]
+  closeup_azimuth: 150
+  closeup_distance: 0.66
