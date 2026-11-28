@@ -18,7 +18,10 @@ hands:
   # Mount translations and roll need physical/CAD verification. Photos alone are not calibration.
   left:
     pos: [0.075, 0.0, 0.0]
-    rpy: [0.0, 1.5707963267948966, 0.0]
+    # Photo-aligned provisional mount: Rx(-90deg) @ previous Ry(90deg).
+    # RPY below is xyz Euler, not an extra wrist-joint command or zero offset.
+    # At the recorded successful home, palm +X points up; fingers +Z are unchanged.
+    rpy: [-1.5707963267948966, 0.0, -1.5707963267948966]
   right:
     pos: [0.075, 0.0, 0.0]
     rpy: [0.0, 1.5707963267948966, 0.0]

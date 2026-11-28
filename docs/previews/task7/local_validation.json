@@ -1,0 +1,762 @@
+{
+  "kind": "LOCAL simulation teacher checks only; not server collection/training or ACT performance",
+  "task_profile": "leftward_12cm_left_mount_rx_minus90_v2",
+  "source_hashes": {
+    "src/r1_handover/__init__.py": "c19736897487c1b9a28e8ac42fb1f9d1567f3640fec5ef247dcd99be39afa4e4",
+    "src/r1_handover/act_data.py": "5f578dd2adadce05434d1dba06ddc155de176cfccaa94112ac4439a37631c3c9",
+    "src/r1_handover/act_evaluation.py": "81c6524b38a9784079b4c4de9c6c209145aa4ecfd578a6b64ca29789b092a1b0",
+    "src/r1_handover/act_inference.py": "97fd100868555e18c14b5e285fc8d21edeb1a163579d9d4c36e9b76603a46409",
+    "src/r1_handover/act_model.py": "598a7a7a2757c459ca7b349a7398c8318619bcd845c6efd70574d4fc15e7895e",
+    "src/r1_handover/act_rollout.py": "60c2bd876cc17a72a1505edafa194b6e058646d1457e192297ad12885b0a2336",
+    "src/r1_handover/act_train.py": "01f2c03db8c1fdf1bea388ce8f9aa255505e5fd5c060be248cfd6cb204ebff34",
+    "src/r1_handover/camera_preview.py": "0b8db8a2b36bc70e647c5e2c2cc937f1c5a7ff512bd2ac4523b3a0944a6b2f0c",
+    "src/r1_handover/cli.py": "31e9bbcc08b3a16ea5c177603a91a661374346cee360311af4cee3d53fa352d9",
+    "src/r1_handover/collect.py": "89377bc1d4d48bbe49fabd380b574cdb911478fb9cf78e1a90cc634aa2daba57",
+    "src/r1_handover/dataset.py": "58911cf5bf4066c72cc82869fd27a91adadb4e4ba6277d0aa4ec95ec9031c0be",
+    "src/r1_handover/handover.py": "99501dfb8e141ebd179100424a531ae6ece913aac1c7d66baa994c31c9c841eb",
+    "src/r1_handover/kinematics.py": "95f20ab494ccf6590c9d7a67d705de87d466f086962ee8cf3a353d3dd99e11f7",
+    "src/r1_handover/pick_place.py": "7b3d1bcc5d169ee45fc23b909fd974e6edbbd65691ad8c370034d3ddffab7f51",
+    "src/r1_handover/pipeline_checks.py": "9c9c789c5d52f052b97b4f22e8c214a1d5690245be6140c21ddc0a90168f3c06",
+    "src/r1_handover/recording.py": "c7e8f0367c07f5063e0035f1739702c2e30d39bad487fede24d2aa8158d72853",
+    "src/r1_handover/runtime.py": "bcdd3bdc61b81948b9b3864a05d5dd067729eda4a7aa61935cfbaaacbe1c3dab",
+    "src/r1_handover/sampling.py": "b7865ac76d51e4a9eff125e217df2fe6d0ebbbdcdff329fc94210488bcec56e9",
+    "src/r1_handover/scene.py": "0947d8fbc300baa76b8469cd097dc377368c4fd760d3fa744a3db617e2286fdb",
+    "src/r1_handover/task7.py": "1d6c70b61ffccc356af05f4fae7a0074061fef7199da32c7f8c108936eb81ecc",
+    "src/r1_handover/task_motion.py": "1249c5acee4292785c96958acfacdc2a1ecf2a2516125f00177341ef5f4a9edf",
+    "configs/models.lock.json": "15ea52c7a3d977bcf2ca1eaf6e889fa51807a63bab25cf77fa91228f3376124e",
+    "configs/scene.yaml": "f13213f6d8fc413fe7aaa93829aae5539c8a57b6ef047e1408726327231ef1e7",
+    "configs/scene_left_mount_aligned_home.yaml": "8bea26f24835ef6e32d89b2a259f8f6dede4689122ec1dad0a7a7510e76e0dbe",
+    "configs/task2.yaml": "7793a2d40c51cd60bced2027e7a8559b024770bbe7e9998240913ac3466ea601",
+    "configs/task2_left_five_finger.yaml": "908f28d07365fbdc7e59c84b7d9e7f825debdb61ac6b70de2b3e4340ee9e0f52",
+    "configs/task3_vision.yaml": "311ef3fc64e1bfdd4edd57dacfaf5f1d81a2676232e83ed5152a6b2bccdb3845",
+    "configs/task4_act.yaml": "a42e64e4f4c8d550679b160abc091b015a3f7632739d8a1827fcd5f60ae4387e",
+    "configs/task5_act.yaml": "edb9a3d07d8a861ec3ee18f6d0888998d58c784afe60bc50f539c6bcd38f800a",
+    "configs/task5_collect.yaml": "f2de5a556f7ef6ad5bf38c923c6d88fdaa3ef1e1b94c01cb8cd53f2eaefb686b",
+    "configs/task7_act.yaml": "2a8f78c647be4bd23600d81a61469d4466a570d8e2e4bda0d0686fd0002dbce7",
+    "configs/task7_collect.yaml": "936b93ddd2a3bc1deb194f72ecaf04f7225d27432b7ea7cf516a9278c92e80bb",
+    "configs/task7_motion.yaml": "7f492bb423704ad80f92453c35349cbede00aa7731ec76c7906c1a7613ad28ff",
+    "configs/task7_scene.yaml": "fb0db40b2fa4b7179d81fc97f1b8e07cc62f25d10160b48448be06c895917430",
+    "pyproject.toml": "117b99452b5cb5b362d4fee4f4481332375430c085e09067b114950d8e1d1a82",
+    "uv.lock": "1896df59503990a5de6e0cb713a088449cceb9893fca8bb962a004b7baef4dda"
+  },
+  "nine_physics_probes": [
+    {
+      "physics_passed": true,
+      "duration_s": 20.579999999999472,
+      "max_penetration_m": 0.0018226032580903465,
+      "max_mimic_error_rad": 0.0049246037257899555,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.080000000001705,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.579999999999472,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.579999999999472,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.499999999999517,
+      "max_penetration_m": 0.001823271859104911,
+      "max_mimic_error_rad": 0.004952650596884323,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.000000000001679,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.499999999999517,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.499999999999517,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.014142135623730949,
+        0.014142135623730949
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.659999999999428,
+      "max_penetration_m": 0.001797978880870934,
+      "max_mimic_error_rad": 0.004908153307363272,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.160000000001732,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.659999999999428,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.659999999999428,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        -0.014142135623730949,
+        -0.014142135623730949
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.339999999999606,
+      "max_penetration_m": 0.0018031453729369703,
+      "max_mimic_error_rad": 0.005012359404083511,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 14.840000000001625,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.339999999999606,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.339999999999606,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.014142135623730949,
+        -0.014142135623730949
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.81999999999934,
+      "max_penetration_m": 0.0018280302540053643,
+      "max_mimic_error_rad": 0.0065081749444483306,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.320000000001786,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.81999999999934,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.81999999999934,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        -0.014142135623730949,
+        0.014142135623730949
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.519999999999506,
+      "max_penetration_m": 0.0018160225155122566,
+      "max_mimic_error_rad": 0.005003908713437588,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.020000000001685,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.519999999999506,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.519999999999506,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.02,
+        0.0
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.899999999999295,
+      "max_penetration_m": 0.0018288121828503195,
+      "max_mimic_error_rad": 0.006024311927081305,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.400000000001812,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.899999999999295,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.899999999999295,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        -0.02,
+        0.0
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.659999999999428,
+      "max_penetration_m": 0.0018336420669535591,
+      "max_mimic_error_rad": 0.004950815875920611,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.160000000001732,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.659999999999428,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.659999999999428,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.0,
+        0.02
+      ]
+    },
+    {
+      "physics_passed": true,
+      "duration_s": 20.519999999999506,
+      "max_penetration_m": 0.001804498624008542,
+      "max_mimic_error_rad": 0.004979245887956618,
+      "numeric_warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "checks": [
+        {
+          "name": "initial_head_visibility",
+          "time": 0.6000000000000004,
+          "passed": true
+        },
+        {
+          "name": "left_five_finger_grip",
+          "time": 7.399999999999407,
+          "passed": true
+        },
+        {
+          "name": "left_lift_free_of_table",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_lifted_bottle",
+          "time": 9.899999999999975,
+          "passed": true
+        },
+        {
+          "name": "robot_leftward_motion",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "five_fingers_support_leftward_bottle",
+          "time": 12.40000000000081,
+          "passed": true
+        },
+        {
+          "name": "table_support_before_release",
+          "time": 15.020000000001685,
+          "passed": true
+        },
+        {
+          "name": "final_upright_placement_without_hand_support",
+          "time": 20.519999999999506,
+          "passed": true
+        },
+        {
+          "name": "right_arm_and_hand_unused",
+          "time": 20.519999999999506,
+          "passed": true
+        }
+      ],
+      "offset_xy_m": [
+        0.0,
+        -0.02
+      ]
+    }
+  ],
+  "center_data": {
+    "valid": true,
+    "state_action_samples": 1029,
+    "image_samples_per_camera": 515,
+    "max_image_age_s": 0.02000000000000668,
+    "all_jpegs_decoded": true,
+    "file_bytes": 63292279
+  },
+  "center_videos": {
+    "overview.mp4": {
+      "frames_decoded": 515,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 515,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 515,
+      "fps": 25.0,
+      "size": [
+        1280,
+        480
+      ]
+    }
+  },
+  "center_result": {
+    "task": "007_new_mount_vision_demonstrations",
+    "physics_passed": true,
+    "carry_direction": "robot_left",
+    "requested_lateral_distance_m": 0.05,
+    "target_world_y_displacement_m": 0.05,
+    "failure": null,
+    "last_stage": "final_bottle_stable_hands_clear",
+    "human_accepted": false,
+    "dataset_eligible": false,
+    "checks": [
+      {
+        "name": "initial_head_visibility",
+        "time": 0.6000000000000004,
+        "passed": true
+      },
+      {
+        "name": "left_five_finger_grip",
+        "time": 7.399999999999407,
+        "passed": true
+      },
+      {
+        "name": "left_lift_free_of_table",
+        "time": 9.899999999999975,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_lifted_bottle",
+        "time": 9.899999999999975,
+        "passed": true
+      },
+      {
+        "name": "robot_leftward_motion",
+        "time": 12.40000000000081,
+        "passed": true
+      },
+      {
+        "name": "five_fingers_support_leftward_bottle",
+        "time": 12.40000000000081,
+        "passed": true
+      },
+      {
+        "name": "table_support_before_release",
+        "time": 15.080000000001705,
+        "passed": true
+      },
+      {
+        "name": "final_upright_placement_without_hand_support",
+        "time": 20.579999999999472,
+        "passed": true
+      },
+      {
+        "name": "right_arm_and_hand_unused",
+        "time": 20.579999999999472,
+        "passed": true
+      }
+    ],
+    "duration_s": 20.579999999999472,
+    "max_penetration_m": 0.0018226032580903465,
+    "max_mimic_error_rad": 0.0049246037257899555,
+    "numeric_warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "saved_observations": "RGB + left 11 joint positions; no tactile",
+    "audit_trace_note": "Full simulation state for replay only; not a policy input",
+    "initial_bottle_on_midline": true,
+    "data_validated": true,
+    "videos_completed": true,
+    "export_error": null
+  },
+  "hardware_accessed": false,
+  "server_accessed": false,
+  "formal_100_collected": false,
+  "formal_training_started": false
+}

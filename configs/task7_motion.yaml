@@ -1,0 +1,102 @@
+task_id: 007_new_mount_left_five_finger_pick_place
+control_dt: 0.02
+noslip_iterations: 3
+scene:
+  bottle_y: 0.0
+  right_arm_home:
+  - 0.0
+  - -0.65
+  - 0.0
+  - -0.3
+  - 0.0
+  fixed_left_home:
+  - 0.07024459990097016
+  - -0.13690956247487104
+  - 0.3096396694507102
+  - -0.10670696119567832
+  - -1.4621298005810768
+grasp:
+  left_offset_in_hand:
+  - 0.0514
+  - 0.002
+  - 0.0899
+  right_offset_in_hand:
+  - 0.0514
+  - 0.016
+  - 0.0899
+  home_clearance:
+  - 0.0
+  - 0.16
+  - 0.0
+  upright_hand_y_axis:
+  - 0.0
+  - 0.0
+  - -1.0
+  open:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  preshape:
+  - 0.0
+  - 0.773
+  - 0.1
+  - 0.1
+  - 0.1
+  - 0.1
+  closed:
+  - 0.27
+  - 0.773
+  - 0.48
+  - 0.51
+  - 0.48
+  - 0.43
+motion:
+  pregrasp_reorientation_s: 2.0
+  lift_height: 0.04
+  lateral_direction: left
+  lateral_distance: 0.05
+  carry_drop_m: 0.006
+  lift_hand_y_axis:
+  - 0.0
+  - -0.3
+  - -1.0
+  carry_hand_y_axis:
+  - 0.0
+  - -0.3
+  - -1.0
+  withdraw_delta:
+  - 0.0
+  - 0.16
+  - 0.0
+  support_timeout: 3.0
+  support_dwell_s: 0.3
+validation:
+  initial_visibility_min: 0.6
+  minimum_finger_force_N: 0.15
+  max_penetration_m: 0.002
+  minimum_upright_z: 0.94
+  max_hold_drift_m: 0.01
+  max_final_xy_drift_m: 0.005
+  lateral_tolerance_m: 0.012
+  final_target_tolerance_m: 0.02
+video:
+  fps: 25
+  overview_size:
+  - 960
+  - 720
+  detail_size:
+  - 640
+  - 480
+  detail_filename: grasp_closeup.mp4
+  closeup_lookat:
+  - 0.33
+  - 0.0
+  - 0.88
+  closeup_azimuth: 135
+  closeup_distance: 0.55
+  observation_cameras:
+  - head_preview
+  - left_wrist_preview

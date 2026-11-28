@@ -81,9 +81,11 @@ def test_paper_profile_requires_every_step_ensemble():
 
 def preflight_fixture(path, cfg):
     # Synthetic receipt exercises admission logic, NOT physics validation.
-    report = {'task_profile': PROFILE, 'passed': True, 'source_hashes': source_hashes(),
+    report = {'task_profile': cfg['task_profile'], 'passed': True, 'source_hashes': source_hashes(),
               'sampling_region': cfg.get('sampling_region', 'rectangle'), 'position_radius_m': cfg.get('position_radius_m'),
               'position_range_m': cfg['position_range_m'], 'probes': [{'physics_passed': True}]*9}
+    if cfg.get('preflight_record_video'):
+        report['probes'] = [dict(physics_passed=True, data_validated=True, videos_completed=True) for _ in range(9)]
     path.write_text(json.dumps(report))
     return report
 
@@ -99,12 +101,19 @@ def test_preflight_failure_range_and_changed_source_are_rejected(tmp_path):
         with pytest.raises(ValueError): read_preflight(p, cfg)
 
 
-def test_pipeline_authorization_is_not_misreported_as_human_review(tmp_path, monkeypatch):
+@pytest.mark.parametrize('task7', [False, True])
+def test_pipeline_authorization_is_not_misreported_as_human_review(tmp_path, monkeypatch, task7):
     from r1_handover import act_data, collect
-    cfg = yaml.safe_load((ROOT/'configs/task5_collect.yaml').read_text()); cfg['count'] = 1
+    from r1_handover.pipeline_checks import AUTHORIZATIONS
+    cfg = yaml.safe_load((ROOT/f'configs/task{7 if task7 else 5}_collect.yaml').read_text()); cfg['count'] = 1
     batch = tmp_path/'batch'; ep = batch/'episodes/episode_0000'; ep.mkdir(parents=True)
     ref = batch/'reference'; ref.mkdir()
-    task, scene = profiles(); scene['bottle']['y'] = 0.
+    if task7:
+        task = yaml.safe_load((ROOT/'configs/task7_motion.yaml').read_text())
+        scene = yaml.safe_load((ROOT/'configs/task7_scene.yaml').read_text())
+    else:
+        task, scene = profiles()
+    scene['bottle']['y'] = 0.
     (ref/'resolved_scene.yaml').write_text(yaml.safe_dump(scene))
     (ep/'resolved_scene.yaml').write_text(yaml.safe_dump(scene))
     (ep/'task_config.yaml').write_text(yaml.safe_dump(task))
@@ -126,10 +135,10 @@ def test_pipeline_authorization_is_not_misreported_as_human_review(tmp_path, mon
     monkeypatch.setattr(collect, 'validate_videos', lambda p: {})
     before = act_data.digest(ep/'episode.hdf5')
     index = act_data.approve_batch(batch, tmp_path/'approval', local_check=True, authorized_pipeline=True)
-    assert index['approval_kind'] == AUTHORIZATION and index['user_authorized_training']
+    assert index['approval_kind'] == AUTHORIZATIONS[cfg['task_profile']] and index['user_authorized_training']
     assert not index['human_accepted'] and not index['human_review_completed']
     assert not index['episodes'][0]['human_accepted']
-    assert act_data.read_index(tmp_path/'approval/training_index.json')['task_profile'] == PROFILE
+    assert act_data.read_index(tmp_path/'approval/training_index.json')['task_profile'] == cfg['task_profile']
     assert before == act_data.digest(ep/'episode.hdf5')
     assert (batch/'review.csv').read_text().endswith('pending\n')
     task['motion']['lateral_direction'] = 'right'

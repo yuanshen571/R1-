@@ -103,8 +103,9 @@ def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
              'position_radius_m': manifest['config'].get('position_radius_m'),
              'episodes': rows}
     if authorized_pipeline:
-        from .pipeline_checks import AUTHORIZATION, PROFILE
-        index.update(approval_kind=AUTHORIZATION, task_profile=PROFILE, human_review_completed=False)
+        from .pipeline_checks import AUTHORIZATIONS
+        profile = manifest['config']['task_profile']
+        index.update(approval_kind=AUTHORIZATIONS[profile], task_profile=profile, human_review_completed=False)
     write_json(output/'training_index.json', index)
     with (output/'review_accepted.csv').open('w', newline='') as f:
         writer = csv.writer(f); writer.writerow(['episode_id', 'decision', 'notes'])
@@ -115,9 +116,10 @@ def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
 
 def read_index(path, verify_hashes=True):
     index = json.loads(Path(path).read_text())
-    from .pipeline_checks import AUTHORIZATION, PROFILE
-    authorized = (index.get('user_authorized_training') is True and index.get('approval_kind') == AUTHORIZATION
-                  and index.get('task_profile') == PROFILE)
+    from .pipeline_checks import AUTHORIZATIONS
+    profile = index.get('task_profile')
+    authorized = (profile in AUTHORIZATIONS and index.get('user_authorized_training') is True
+                  and index.get('approval_kind') == AUTHORIZATIONS[profile])
     if (index.get('format') != 'r1_act_all_train_v1' or not (index.get('human_accepted') or authorized)
             or not index.get('usable_for_training') or index.get('cameras') != CAMERAS
             or index.get('split_policy') != 'all_train_no_validation_no_test'):

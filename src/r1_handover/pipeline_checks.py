@@ -1,4 +1,4 @@
-"""Task 005 profile and nine-position physical preflight. No robot access."""
+"""Versioned task profiles and nine-position physical preflight. No robot access."""
 import argparse
 from copy import deepcopy
 import hashlib
@@ -14,9 +14,18 @@ from .sampling import in_region
 
 PROFILE = 'leftward_12cm_forward_wrist_v1'
 AUTHORIZATION = 'user_authorized_new_leftward_collection_and_training'
+TASK7_PROFILE = 'leftward_12cm_left_mount_rx_minus90_v2'
+AUTHORIZATIONS = {
+    PROFILE: AUTHORIZATION,
+    TASK7_PROFILE: 'user_authorized_task007_new_mount_collection_and_training',
+}
+TASK7_HOME = [0.07024459990097016, -0.13690956247487104, 0.3096396694507102,
+              -0.10670696119567832, -1.4621298005810768]
 
 
-def check_profile(task, scene):
+def check_profile(task, scene, profile=PROFILE):
+    if profile not in AUTHORIZATIONS:
+        raise ValueError("Unknown collection task profile")
     direction, dy, _ = lateral_motion(task)
     if direction != 'left' or abs(dy-.05) > 1e-9:
         raise ValueError('Task 005 requires robot-left (+Y) 5 cm, not historical robot-right data')
@@ -34,15 +43,31 @@ def check_profile(task, scene):
             or not np.allclose(-np.cross(x, y), [0., 0., 1.], atol=1e-10)):
         raise ValueError('Left wrist preview must use the corrected position and wrist-to-fingers optical axis')
 
+    if profile == TASK7_PROFILE:
+        from scipy.spatial.transform import Rotation
+        mount = scene['hands']['left']
+        expected_rotation = Rotation.from_euler('xyz', [-np.pi/2, 0., -np.pi/2]).as_matrix()
+        if (not np.allclose(mount['pos'], [.075, 0., 0.], atol=1e-12, rtol=0)
+                or not np.allclose(Rotation.from_euler('xyz', mount['rpy']).as_matrix(),
+                                   expected_rotation, atol=1e-12, rtol=0)):
+            raise ValueError('Task 007 requires the photo-aligned left fixed mount, not the old mount')
+        for home in (task['scene'].get('fixed_left_home', []), scene['robot']['home_left']):
+            if np.shape(home) != (5,) or not np.allclose(home, TASK7_HOME, atol=1e-12, rtol=0):
+                raise ValueError('Task 007 requires the recorded common palm-up left home')
+        if not np.array_equal(scene['hands']['home_left'], np.zeros(6)):
+            raise ValueError('Task 007 starts with all six left-hand channels open')
+
 
 def check_training_profile(index, config):
+    if config.get('expected_task_profile') == TASK7_PROFILE and config.get('model_revision') != 'act_paper_v2':
+        raise ValueError('Task 007 requires the successful paper-aligned ACT model revision')
     if config.get('model_revision') == 'act_paper_v2':
         required = dict(chunk_size=100, batch_size=8, learning_rate=1e-5, backbone_learning_rate=1e-5,
                         hidden_dim=512, heads=8, encoder_layers=4, decoder_layers=7, feedforward_dim=3200,
                         latent_dim=32, dropout=.1, kl_weight=10., loss_reduction='all_elements',
                         statistics_ddof=1, gradient_clip_norm=None, sampling='episode_epoch', epochs=2000)
         if any(config.get(k) != v for k, v in required.items()):
-            raise ValueError('Paper-aligned ACT parameters changed; use the declared task5 profile')
+            raise ValueError('Paper-aligned ACT parameters changed; use the declared paper-aligned profile')
         rollout = config['rollout']
         if (rollout.get('temporal_ensemble') is not True or rollout['query_every'] != 1
                 or rollout['control_dt'] != .02 or rollout['temporal_ensemble_coefficient'] != .01
@@ -50,15 +75,15 @@ def check_training_profile(index, config):
             raise ValueError('Paper inference requires temporal ensembling at every 50 Hz control step; existing RGB is 25 fps')
     actual, expected = index.get('task_profile'), config.get('expected_task_profile')
     if actual != expected and (actual is not None or expected is not None):
-        raise ValueError('Training task profile mismatch: use new leftward data AND task5_act.yaml')
-    if expected == PROFILE:
+        raise ValueError('Training task profile mismatch: use the matching new data and ACT configuration')
+    if expected in AUTHORIZATIONS:
         if config.get('expected_sampling_region') is not None and (
                 index.get('sampling_region') != config['expected_sampling_region'] or
                 index.get('position_radius_m') != config['expected_position_radius_m']):
             raise ValueError('Training sampling region/radius mismatch; use the newly collected disk dataset')
         task = deepcopy(index['simulation_task_config'])
         task['scene']['bottle_y'] = index['simulation_scene_config']['bottle']['y']
-        check_profile(task, index['simulation_scene_config'])
+        check_profile(task, index['simulation_scene_config'], expected)
         if config['rollout']['duration_s'] < 22.:
             raise ValueError('New leftward rollout requires at least the prescribed 22-second horizon')
 
@@ -67,13 +92,17 @@ def read_preflight(path, cfg):
     from .collect import source_hashes
     path = Path(path).resolve()
     report = json.loads(path.read_text())
-    if (report.get('task_profile') != PROFILE or not report.get('passed')
+    if (cfg.get('task_profile') not in AUTHORIZATIONS
+            or report.get('task_profile') != cfg.get('task_profile') or not report.get('passed')
             or len(report.get('probes', [])) != 9 or not all(r['physics_passed'] for r in report['probes'])
             or report['position_range_m'] != cfg['position_range_m']
             or report.get('sampling_region', 'rectangle') != cfg.get('sampling_region', 'rectangle')
             or report.get('position_radius_m') != cfg.get('position_radius_m')
             or report['source_hashes'] != source_hashes()):
         raise ValueError('A successful, current nine-position preflight with matching range is required')
+    if cfg.get('preflight_record_video') and not all(
+            r.get('data_validated') and r.get('videos_completed') for r in report['probes']):
+        raise ValueError('Task 007 preflight requires all nine data/video audits')
     return report, {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
@@ -82,17 +111,17 @@ def preflight(config, output):
     from .pick_place import prepare
     cfg = yaml.safe_load(Path(config).read_text())
     validate_config(cfg)
-    if cfg.get('task_profile') != PROFILE:
-        raise ValueError('Use the dedicated task5_collect.yaml configuration')
+    if cfg.get('task_profile') not in AUTHORIZATIONS:
+        raise ValueError('Use a supported dedicated collection configuration')
     task = yaml.safe_load((ROOT/cfg['task_config']).read_text())
     scene_cfg = yaml.safe_load((ROOT/cfg['scene_config']).read_text())
-    check_profile(task, scene_cfg)
+    check_profile(task, scene_cfg, cfg['task_profile'])
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     reference = output/'reference'; reference.mkdir()
     scene = prepare(ROOT/cfg['scene_config'], task, reference)
     home = scene.metadata['config']['robot']['home_left']
-    report = {'task_profile': PROFILE, 'passed': False, 'position_range_m': cfg['position_range_m'],
+    report = {'task_profile': cfg['task_profile'], 'passed': False, 'position_range_m': cfg['position_range_m'],
               'sampling_region': cfg.get('sampling_region', 'rectangle'),
               'position_radius_m': cfg.get('position_radius_m'),
               'fixed_home_left': home, 'source_hashes': source_hashes(), 'probes': [],
@@ -101,12 +130,14 @@ def preflight(config, output):
         offset = position_for_attempt(i, cfg['seed'], cfg['position_range_m'],
                                       cfg.get('sampling_region', 'rectangle'), cfg.get('position_radius_m'))
         result = run_attempt(output/f'probe_{i:02d}', cfg, task, scene_cfg, home,
-                             offset, f'preflight_{i:02d}', export=False)
+                             offset, f'preflight_{i:02d}', export=cfg.get('preflight_record_video', False))
+        result['path'] = str(output/f'probe_{i:02d}')
         result['offset_xy_m'] = offset.tolist()
         report['probes'].append(result)
         write_json(output/'preflight.json', report)
         print(f'Preflight {i+1}/9 offset={offset.tolist()} pass={result["physics_passed"]} {result["failure"] or ""}', flush=True)
-    report['passed'] = all(r['physics_passed'] for r in report['probes'])
+    report['passed'] = all(r['physics_passed'] and (not cfg.get('preflight_record_video') or
+        r.get('data_validated') and r.get('videos_completed')) for r in report['probes'])
     write_json(output/'preflight.json', report)
     print(f'Preflight report: {output}/preflight.json', flush=True)
     if not report['passed']:
@@ -118,8 +149,8 @@ def check_batch_profile(batch, manifest):
     """Verify every task/scene, not only the first episode used by rollout."""
     from .collect import source_hashes
     cfg = manifest['config']
-    if cfg.get('task_profile') != PROFILE or cfg['splits'] != [100, 0, 0]:
-        raise ValueError('A fresh task-005 all-training batch is required')
+    if cfg.get('task_profile') not in AUTHORIZATIONS or cfg['splits'] != [100, 0, 0]:
+        raise ValueError('A fresh versioned all-training batch is required')
     if manifest['source_hashes'] != source_hashes():
         raise ValueError('New batch source/config differs from the current training version')
     report, receipt = read_preflight(manifest['preflight']['path'], cfg)
@@ -129,7 +160,7 @@ def check_batch_profile(batch, manifest):
     first_task = yaml.safe_load((batch/manifest['episodes'][0]['path']/'task_config.yaml').read_text())
     profile_task = deepcopy(first_task)
     profile_task['scene']['bottle_y'] = reference['bottle']['y']
-    check_profile(profile_task, reference)
+    check_profile(profile_task, reference, cfg['task_profile'])
     normalized_task = deepcopy(first_task); normalized_task['scene'].pop('bottle_y')
     for episode in manifest['episodes']:
         path = (batch/episode['path']).resolve()

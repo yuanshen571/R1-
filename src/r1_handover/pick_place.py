@@ -81,6 +81,24 @@ class LeftPickTeacher(Teacher):
         (self.out/'visibility_after.json').write_text(json.dumps(visibility, indent=2)+'\n')
         self.require('initial_head_visibility', visibility['visible_fraction'] >= val['initial_visibility_min'], **visibility)
         self.start_bottle = self.bottle.copy()
+        if motion.get('pregrasp_reorientation_s'):
+            # The new fixed mount starts palm-up. A Cartesian interpolation of
+            # its position AND Y axis to the side grasp leaves the five-axis
+            # workspace. Reorient the open hand at the lateral pregrasp first,
+            # using continuous joint targets; tick retains every physics gate.
+            self.stage = 'left_open_hand_reorient_at_clearance'
+            start = self.action[:5].copy()
+            point = self.nominal_bottle+np.asarray(g['home_clearance'])
+            target = self.iks['left'].solve(point, seed=start,
+                                            axis=g['upright_hand_y_axis'])
+            from .handover import smooth
+            count = max(1, round(motion['pregrasp_reorientation_s']/self.dt))
+            for k in range(1, count+1):
+                self.action[:5] = start+(target-start)*smooth(k/count)
+                self.path_targets.append({'time': float(self.d.time), 'stage': self.stage,
+                                          'side': 'left', 'interpolation': 'joint_space',
+                                          'q_target': self.action[:5].tolist()})
+                self.tick()
         # Approach from robot-left with thumb splayed and all fingers extended;
         # thumb opposition happens only after the hand reaches the bottle.
         self.move('left', self.nominal_bottle, 2., 'left_approach_midline_bottle')

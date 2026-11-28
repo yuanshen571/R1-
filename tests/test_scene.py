@@ -86,3 +86,32 @@ def test_finger_couplings_and_action_ranges(scene):
     action[10] = 1.1
     with pytest.raises(ValueError,match='outside range'):
         scene.set_action(action)
+
+
+def test_photo_aligned_left_mount_keeps_wrist_angles_and_points_palm_up(tmp_path):
+    """Check the resulting physical frames at the recorded deployment home."""
+    from copy import deepcopy
+    import yaml
+    from r1_handover.scene import ARM_SUFFIXES
+
+    cfg = yaml.safe_load((ROOT/'configs/scene_left_mount_aligned_home.yaml').read_text())
+    new = Scene(build(ROOT/'configs/scene_left_mount_aligned_home.yaml', tmp_path/'new')[0])
+    historical = deepcopy(cfg)
+    historical['hands']['left']['rpy'] = [0., np.pi/2, 0.]
+    old_path = tmp_path/'old.yaml'
+    old_path.write_text(yaml.safe_dump(historical))
+    old = Scene(build(old_path, tmp_path/'old')[0])
+
+    for n, expected in zip(ARM_SUFFIXES, cfg['robot']['home_left'], strict=True):
+        np.testing.assert_allclose(new.data.joint('left_'+n+'_joint').qpos, [expected], atol=1e-11)
+        np.testing.assert_allclose(new.data.joint('left_'+n+'_joint').qpos,
+                                   old.data.joint('left_'+n+'_joint').qpos, atol=1e-12)
+    new_mount, old_mount = new.model.body('left_o6_mount').id, old.model.body('left_o6_mount').id
+    before = old.data.xmat[old_mount].reshape(3, 3)
+    after = new.data.xmat[new_mount].reshape(3, 3)
+    np.testing.assert_allclose(after[:, 0], [0, 0, 1], atol=1e-10)
+    np.testing.assert_allclose(after[:, 2], before[:, 2], atol=1e-10)
+    np.testing.assert_allclose(new.model.body_pos[new_mount], old.model.body_pos[old_mount], atol=1e-12)
+    wrist, old_wrist = new.model.body('left_wrist_roll_link').id, old.model.body('left_wrist_roll_link').id
+    np.testing.assert_allclose(new.data.xmat[wrist], old.data.xmat[old_wrist], atol=1e-12)
+    assert not new.penetration_report()

@@ -98,13 +98,16 @@ def joint_observation(scene):
 
 
 
-def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, duration_override=None, video_fps=None):
+def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, duration_override=None, video_fps=None,
+        expected_task_profile=None):
     checkpoint_path = Path(checkpoint_path).resolve()
     training_dir = checkpoint_path.parent
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     if checkpoint.get('format') != 'r1_act_checkpoint_v1':
         raise ValueError('Unsupported checkpoint')
     cfg = checkpoint['fingerprint']['config']
+    if expected_task_profile is not None and cfg.get('expected_task_profile') != expected_task_profile:
+        raise ValueError('Checkpoint task profile mismatch; use the new task-specific final.pt')
     if checkpoint['fingerprint']['smoke_test'] and not diagnostic_smoke:
         raise ValueError('Smoke checkpoint cannot be presented as trained policy; explicit diagnostic mode required')
     from .collect import source_hashes
@@ -276,8 +279,9 @@ def main():
     p.add_argument('--diagnostic-smoke', action='store_true')
     p.add_argument('--duration', type=float)
     p.add_argument('--video-fps', type=int)
+    p.add_argument('--expected-task-profile', help='Reject checkpoints from other task versions before rollout')
     a = p.parse_args()
-    _, result = run(a.checkpoint, a.output, a.device, a.diagnostic_smoke, a.duration, a.video_fps)
+    _, result = run(a.checkpoint, a.output, a.device, a.diagnostic_smoke, a.duration, a.video_fps, a.expected_task_profile)
     if not result['videos_completed'] or (not a.diagnostic_smoke and not result['task_success']):
         raise SystemExit(1)
 
