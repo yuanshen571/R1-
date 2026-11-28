@@ -36,6 +36,18 @@ def check_profile(task, scene):
 
 
 def check_training_profile(index, config):
+    if config.get('model_revision') == 'act_paper_v2':
+        required = dict(chunk_size=100, batch_size=8, learning_rate=1e-5, backbone_learning_rate=1e-5,
+                        hidden_dim=512, heads=8, encoder_layers=4, decoder_layers=7, feedforward_dim=3200,
+                        latent_dim=32, dropout=.1, kl_weight=10., loss_reduction='all_elements',
+                        statistics_ddof=1, gradient_clip_norm=None, sampling='episode_epoch', epochs=2000)
+        if any(config.get(k) != v for k, v in required.items()):
+            raise ValueError('Paper-aligned ACT parameters changed; use the declared task5 profile')
+        rollout = config['rollout']
+        if (rollout.get('temporal_ensemble') is not True or rollout['query_every'] != 1
+                or rollout['control_dt'] != .02 or rollout['temporal_ensemble_coefficient'] != .01
+                or rollout.get('image_dt') != .04):
+            raise ValueError('Paper inference requires temporal ensembling at every 50 Hz control step; existing RGB is 25 fps')
     actual, expected = index.get('task_profile'), config.get('expected_task_profile')
     if actual != expected and (actual is not None or expected is not None):
         raise ValueError('Training task profile mismatch: use new leftward data AND task5_act.yaml')

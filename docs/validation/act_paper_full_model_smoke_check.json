@@ -1,0 +1,25 @@
+{
+  "kind": "local full-architecture CPU smoke only",
+  "optimizer_updates": 2,
+  "configured_batch": 8,
+  "actual_batch": 1,
+  "fixture_episodes": 1,
+  "model_revision": "act_paper_v2",
+  "source_tokens": 602,
+  "hidden_dim": 512,
+  "chunk_size": 100,
+  "decoder_layers_with_nonzero_optimizer_moment": 7,
+  "decoder_layer_max_absolute_first_moments": [
+    0.001206671237014234,
+    0.0021887084003537893,
+    0.0016060170019045472,
+    0.0021586325019598007,
+    0.0026634144596755505,
+    0.004155944101512432,
+    0.004714315757155418
+  ],
+  "formal_epochs": 2000,
+  "formal_updates_with_100_episodes": 26000,
+  "not_formal_training": true,
+  "cuda_batch8_not_tested": true
+}

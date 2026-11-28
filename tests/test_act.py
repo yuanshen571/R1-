@@ -10,7 +10,8 @@ import yaml
 torch = pytest.importorskip('torch')
 pytest.importorskip('torchvision')
 
-from r1_handover.act_data import ACTDataset, StepBatchSampler, statistics
+from r1_handover.act_data import ACTDataset, EpisodeBatchSampler, StepBatchSampler, statistics
+from r1_handover.act_inference import TemporalEnsembler
 from r1_handover.act_model import ACT, act_loss
 from r1_handover.act_rollout import select_offset
 from r1_handover.scene import ROOT
@@ -64,6 +65,64 @@ def test_step_sampler_is_resume_safe():
     resumed = list(StepBatchSampler(91000, 4, 13, 20, 7))
     assert resumed == all_steps[13:]
     assert len({x for b in all_steps for x in b}) > 60
+
+
+def test_episode_sampler_covers_every_episode_without_length_bias_and_resumes():
+    lengths = [2, 20, 200, 2000, 3]
+    sampler = EpisodeBatchSampler(lengths, 2, 0, 9, 7)
+    batches = list(sampler)
+    ends = np.cumsum(lengths)
+    for epoch in range(3):
+        part = batches[epoch*3:epoch*3+3]
+        assert [len(b) for b in part] == [2, 2, 1]
+        episodes = [int(np.searchsorted(ends, x, side='right')) for b in part for x in b]
+        assert sorted(episodes) == list(range(5))
+    assert list(EpisodeBatchSampler(lengths, 2, 4, 9, 7)) == batches[4:]
+
+
+def test_temporal_ensemble_uses_future_predictions_at_their_absolute_time():
+    ensemble = TemporalEnsembler(3, 2, .01)
+    first = np.array([[0., 0.], [10., 20.], [30., 40.]])
+    np.testing.assert_array_equal(ensemble.update(0, first), [0., 0.])
+    # Zero targets are valid. The previous chunk's second action must survive.
+    value = ensemble.update(1, np.zeros((3, 2)))
+    w = np.exp(-.01)
+    np.testing.assert_allclose(value, np.array([10., 20.])/(1+w), rtol=1e-6)
+    np.testing.assert_allclose(ensemble.update(2, np.zeros((3, 2))),
+                               np.array([30., 40.])/(1+w+w*w), rtol=1e-6)
+    np.testing.assert_array_equal(ensemble.update(3, np.zeros((3, 2))), [0., 0.])
+    assert ensemble.last_count == len(ensemble.chunks) == 3
+    for step in range(4, 20):
+        ensemble.update(step, np.zeros((3, 2)))
+    assert len(ensemble.chunks) == 3
+    with pytest.raises(ValueError): ensemble.update(21, np.zeros((3, 2)))
+    with pytest.raises(ValueError): TemporalEnsembler(3, 2, -.01)
+
+
+def test_author_masked_loss_uses_full_tensor_mean():
+    prediction = torch.ones(1, 4, 11)
+    target = torch.zeros_like(prediction)
+    pad = torch.tensor([[False, False, True, True]])
+    mu = logvar = torch.zeros(1, 32)
+    loss, metrics = act_loss(prediction, target, pad, mu, logvar, 10., 'all_elements')
+    assert loss.item() == metrics['l1'].item() == .5
+    assert metrics['kl'].item() == 0
+
+
+def test_paper_model_has_no_camera_id_and_uses_all_decoder_layers():
+    torch.set_num_threads(2)
+    cfg = tiny_config(); cfg.update(model_revision='act_paper_v2', decoder_layers=2, encoder_layers=2)
+    model = ACT(cfg)
+    assert model.camera_pos is None
+    # The author's posterior starts with clones of one layer's parameters.
+    assert torch.equal(model.posterior[0].ff[0].weight, model.posterior[1].ff[0].weight)
+    q, images = torch.zeros(1, 11), torch.rand(1, 2, 3, 480, 640)
+    pred, _, _ = model(q, images)
+    pred.square().mean().backward()
+    for layer in model.decoder:
+        assert layer.ff[0].weight.grad is not None
+        assert layer.ff[0].weight.grad.abs().sum() > 0
+    assert model.last_source_shape == (1, 602, 32)
 
 
 def test_loader_only_decodes_two_views_and_actual_state(tmp_path):

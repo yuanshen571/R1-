@@ -1,0 +1,54 @@
+{
+  "kind": "local untrained 0.12s diagnostic only",
+  "queries": 6,
+  "prediction_shape": [
+    6,
+    100,
+    11
+  ],
+  "ensemble_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "ensemble_recomputed_max_abs": 5.268015534909409e-08,
+  "issued_commands_match_saved_trajectory": true,
+  "image_ages_s": [
+    0.0,
+    0.020000000000000004,
+    0.0,
+    0.020000000000000018,
+    0.0,
+    0.020000000000000018
+  ],
+  "all_three_videos_decode": {
+    "overview.mp4": {
+      "frames_decoded": 4,
+      "fps": 25.0,
+      "size": [
+        960,
+        720
+      ]
+    },
+    "grasp_closeup.mp4": {
+      "frames_decoded": 4,
+      "fps": 25.0,
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observations.mp4": {
+      "frames_decoded": 4,
+      "fps": 25.0,
+      "size": [
+        1280,
+        480
+      ]
+    }
+  },
+  "not_task_success_evidence": true
+}

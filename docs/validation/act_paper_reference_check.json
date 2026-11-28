@@ -1,0 +1,17 @@
+{
+  "upstream_commit": "742c753c0d4a5d87076c8f69e5628c79a8cc5488",
+  "reference_sha256": {
+    "detr/models/transformer.py": "c6d2a1e7138e6ca62db7cc61bfc99857fb2a3a9375ba7b304310ca264f357ee2",
+    "detr/models/position_encoding.py": "5a8f62c66fc7ec66e862bdfe96e122098b93a688fbed514460990c74fa307151"
+  },
+  "errors": {
+    "encoder_max_abs": 4.76837158203125e-07,
+    "decoder_final_max_abs": 8.344650268554688e-07,
+    "position_max_abs": 0.0,
+    "loss_max_abs": 0.0,
+    "ensemble_max_abs": 5.101967937015672e-08
+  },
+  "tolerance": 1e-05,
+  "passed": true,
+  "scope": "CPU component equivalence, not trained policy performance or full ALOHA checkpoint compatibility"
+}

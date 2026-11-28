@@ -133,17 +133,19 @@ def read_index(path, verify_hashes=True):
     return index
 
 
-def statistics(index, floor=.01):
+def statistics(index, floor=.01, ddof=0):
     values = {'qpos': [], 'action': []}
     for e in index['episodes']:
         with h5py.File(e['path'], 'r') as f:
             values['qpos'].append(f['observations/qpos'][:])
             values['action'].append(f['action'][:])
-    result = {'scope': 'all approved training episodes only', 'std_floor': floor}
+    result = {'scope': 'all approved training episodes only', 'std_floor': floor, 'ddof': ddof}
     for name, parts in values.items():
         a = np.concatenate(parts).astype(np.float64)
         result[name+'_mean'] = a.mean(0).tolist()
-        result[name+'_std'] = np.maximum(a.std(0), floor).tolist()
+        if len(a) <= ddof:
+            raise ValueError('Too few samples for requested normalization standard deviation')
+        result[name+'_std'] = np.maximum(a.std(0, ddof=ddof), floor).tolist()
     return result
 
 
@@ -201,6 +203,36 @@ class StepBatchSampler:
         for step in range(self.start, self.stop):
             rng = np.random.default_rng(np.random.SeedSequence([self.seed, step]))
             yield rng.integers(self.length, size=self.batch_size).tolist()
+
+    def __len__(self):
+        return self.stop-self.start
+
+
+class EpisodeBatchSampler:
+    """One random start per episode per shuffled epoch, as in the author's loader.
+
+    Flat indices reuse ACTDataset's causal sparse-image reader. The final partial
+    batch is retained. Epoch-indexed randomness preserves exact resume/prefetch.
+    """
+    def __init__(self, lengths, batch_size, start, stop, seed):
+        self.lengths = np.asarray(lengths, dtype=np.int64)
+        if self.lengths.ndim != 1 or not len(self.lengths) or np.any(self.lengths < 1) or batch_size < 1:
+            raise ValueError('Positive episode lengths and batch size required')
+        self.offsets = np.r_[0, np.cumsum(self.lengths)[:-1]]
+        self.batch_size, self.start, self.stop, self.seed = batch_size, start, stop, seed
+        self.batches_per_epoch = (len(self.lengths)+batch_size-1)//batch_size
+
+    def __iter__(self):
+        previous_epoch, starts, order = None, None, None
+        for step in range(self.start, self.stop):
+            epoch, batch = divmod(step, self.batches_per_epoch)
+            if epoch != previous_epoch:
+                rng = np.random.default_rng(np.random.SeedSequence([self.seed, epoch]))
+                order = rng.permutation(len(self.lengths))
+                starts = rng.integers(self.lengths)
+                previous_epoch = epoch
+            episodes = order[batch*self.batch_size:(batch+1)*self.batch_size]
+            yield (self.offsets[episodes]+starts[episodes]).tolist()
 
     def __len__(self):
         return self.stop-self.start

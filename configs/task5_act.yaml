@@ -1,5 +1,6 @@
 # New leftward data only; initialize a fresh model, not the old rightward checkpoint.
 task_id: 005_act_leftward_pick_place
+model_revision: act_paper_v2
 cameras:
 - head
 - left_wrist
@@ -14,14 +15,20 @@ decoder_layers: 7
 feedforward_dim: 3200
 latent_dim: 32
 dropout: 0.1
-chunk_size: 50
-batch_size: 4
-steps: 10000
-learning_rate: 0.0001
+chunk_size: 100
+batch_size: 8
+# Author's simulated-task example: 2000 passes over episodes, one start per episode.
+# With all 100 episodes and batch8, ceil(100/8)*2000 = 26000 optimizer updates.
+epochs: 2000
+steps: null
+sampling: episode_epoch
+learning_rate: 1.0e-05
 backbone_learning_rate: 1.0e-05
 kl_weight: 10.0
 std_floor: 0.01
-gradient_clip_norm: 1.0
+loss_reduction: all_elements
+statistics_ddof: 1
+gradient_clip_norm: null  # author's training loop does not apply gradient clipping
 workers: 2
 seed: 20261128
 save_every: 1000
@@ -31,7 +38,10 @@ pretrained_backbone: true
 rollout:
   seed: 20261129
   control_dt: 0.02
-  query_every: 2
+  query_every: 1
+  temporal_ensemble: true
+  temporal_ensemble_coefficient: 0.01
+  image_dt: 0.04  # existing demonstrations are 25 fps; fresh joint state/query at 50 Hz
   duration_s: 22.0
   video_fps: 25
 expected_task_profile: leftward_12cm_forward_wrist_v1

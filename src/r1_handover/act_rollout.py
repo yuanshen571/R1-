@@ -22,6 +22,7 @@ import yaml
 
 from .act_data import CAMERAS, digest, write_json
 from .act_model import ACT
+from .act_inference import TemporalEnsembler
 from .act_evaluation import Evaluator
 from .dataset import LEFT
 from .recording import render_recording
@@ -73,6 +74,12 @@ def fresh_scene(index, out, seed):
 
 def observation(scene, renderer):
     """Exactly two RGB views and 11 actual joint angles. JPEG95 matches training."""
+    images, streams = image_observation(scene, renderer)
+    return images, joint_observation(scene), streams
+
+
+def image_observation(scene, renderer):
+    """Capture only when a new frame is due; never synthesize future images."""
     streams, decoded = [], []
     for name in CAMERAS:
         renderer.update_scene(scene.data, camera=name+'_preview')
@@ -82,8 +89,12 @@ def observation(scene, renderer):
         with Image.open(BytesIO(value)) as im:
             decoded.append(np.asarray(im.convert('RGB')).copy())
         streams.append(value)
+    return np.stack(decoded), streams
+
+
+def joint_observation(scene):
     qa = [scene.model.jnt_qposadr[scene.joint_ids[i]] for i in LEFT]
-    return np.stack(decoded), scene.data.qpos[qa].astype(np.float32).copy(), streams
+    return scene.data.qpos[qa].astype(np.float32).copy()
 
 
 
@@ -114,6 +125,17 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
     index = json.loads((training_dir/'training_index.json').read_text())
     from .pipeline_checks import check_training_profile
     check_training_profile(index, cfg)
+    dt, every = cfg['rollout']['control_dt'], cfg['rollout']['query_every']
+    ensemble_enabled = cfg['rollout'].get('temporal_ensemble', False)
+    image_dt = cfg['rollout'].get('image_dt', dt*every)
+    if dt != .02 or image_dt < dt or abs(image_dt/dt-round(image_dt/dt)) > 1e-8:
+        raise ValueError('50 Hz control and an integral causal image interval required')
+    if ensemble_enabled and every != 1:
+        raise ValueError('Temporal ensemble must query at every control step')
+    if not ensemble_enabled and not 1 <= every <= cfg['chunk_size']:
+        raise ValueError('Execution length must lie within the predicted chunk')
+    image_every = round(image_dt/dt)
+    ensemble = TemporalEnsembler(cfg['chunk_size'], 11, cfg['rollout'].get('temporal_ensemble_coefficient', .01)) if ensemble_enabled else None
     out = (Path(output_root)/datetime.now(timezone.utc).strftime('rollout_%Y%m%dT%H%M%S_%fZ')).resolve()
     out.mkdir(parents=True, exist_ok=False)
     write_json(out/'provenance.json', {'checkpoint': str(checkpoint_path), 'checkpoint_sha256': digest(checkpoint_path),
@@ -122,15 +144,16 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
                'worktree_dirty': bool(subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True).strip()),
                'training_step': checkpoint['step'], 'diagnostic_smoke': diagnostic_smoke,
                'policy_inputs': ['head RGB', 'left wrist RGB', 'left 11 actual joint angles'],
-               'teacher_fallback': False, 'temporal_ensemble': False,
+               'teacher_fallback': False, 'temporal_ensemble': ensemble_enabled,
+               'temporal_ensemble_coefficient': ensemble.coefficient if ensemble else None,
+               'chunk_size': cfg['chunk_size'], 'query_every_control_steps': every,
+               'control_hz': 1/dt, 'image_hz': 1/image_dt,
+               'model_revision': cfg.get('model_revision', 'legacy_v1'),
                'evaluation_type': 'one exploratory closed-loop run, not independent test-set success rate'})
     scene = fresh_scene(index, out, cfg['rollout']['seed'])
     task = index['simulation_task_config']
     evaluator = Evaluator(scene, task)
     m, d = scene.model, scene.data
-    dt, every = cfg['rollout']['control_dt'], cfg['rollout']['query_every']
-    if dt != .02 or every != 2:
-        raise ValueError('This release requires 50 Hz control and 25 Hz fresh observations')
     duration = cfg['rollout']['duration_s'] if duration_override is None else duration_override
     if not np.isfinite(duration) or duration < dt or abs(duration/dt-round(duration/dt)) > 1e-8:
         raise ValueError('Duration must be a positive multiple of 0.02 s')
@@ -152,14 +175,19 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
                               note='Only actual policy inputs; separate trajectory.npz contains privileged replay state')
         n_queries = (steps+every-1)//every
         t_store = obs_file.create_dataset('time', (n_queries,), dtype='f8')
+        image_time_store = obs_file.create_dataset('image_time', (n_queries,), dtype='f8')
         q_store = obs_file.create_dataset('qpos', (n_queries, 11), dtype='f4')
         images_group = obs_file.create_group('images')
         image_store = {name: images_group.create_dataset(name, (n_queries,), dtype=h5py.vlen_dtype(np.dtype('uint8')))
                        for name in CAMERAS}
         try:
+            images = streams = image_time = None
             for step in range(steps):
                 if step % every == 0:
-                    images, qpos, streams = observation(scene, renderer)
+                    if images is None or step % image_every == 0:
+                        images, streams = image_observation(scene, renderer)
+                        image_time = float(d.time)
+                    qpos = joint_observation(scene)
                     with torch.inference_mode():
                         q = torch.from_numpy((qpos-stats['qpos_mean'])/stats['qpos_std']).to(dev)[None]
                         rgb = torch.from_numpy(images.transpose(0, 3, 1, 2).copy()).to(dev).float()[None]/255.
@@ -170,12 +198,16 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
                         raise RuntimeError('Non-finite policy command')
                     i = len(queries)
                     t_store[i], q_store[i] = float(d.time), qpos
+                    image_time_store[i] = image_time
                     for name, stream in zip(CAMERAS, streams, strict=True):
                         image_store[name][i] = np.frombuffer(stream, dtype=np.uint8)
-                    queries.append({'time': float(d.time), 'prediction': predicted.copy(),
+                    queries.append({'time': float(d.time), 'image_time': image_time, 'prediction': predicted.copy(),
                                     'inference_wall_s': time.monotonic()-start})
-                requested = predicted[step % every]
+                requested = ensemble.update(step, predicted) if ensemble else predicted[step % every]
                 clipped = np.clip(requested, bounds[:, 0], bounds[:, 1])
+                if step % every == 0:
+                    queries[-1].update(requested_action=requested.copy(), clipped_action=clipped.copy(),
+                                       ensemble_count=ensemble.last_count if ensemble else 1)
                 clipped_values += int(np.count_nonzero(requested != clipped))
                 max_clip = max(max_clip, float(np.max(np.abs(requested-clipped))))
                 action[LEFT] = clipped
@@ -205,7 +237,11 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
             obs_file.attrs.update(complete=failure is None, valid_queries=len(queries))
             np.savez_compressed(out/'trajectory.npz', **{k: np.asarray([r[k] for r in rows]) for k in rows[0]})
             np.savez_compressed(out/'policy_queries.npz', time=np.asarray([q['time'] for q in queries]),
+                                image_time=np.asarray([q['image_time'] for q in queries]),
                                 prediction=np.asarray([q['prediction'] for q in queries]),
+                                requested_action=np.asarray([q['requested_action'] for q in queries if 'requested_action' in q]),
+                                clipped_action=np.asarray([q['clipped_action'] for q in queries if 'clipped_action' in q]),
+                                ensemble_count=np.asarray([q['ensemble_count'] for q in queries if 'ensemble_count' in q]),
                                 inference_wall_s=np.asarray([q['inference_wall_s'] for q in queries]))
     result = evaluator.summary(duration)
     result.update(run_kind='policy_rollout', physics_passed=failure is None, failure=failure,

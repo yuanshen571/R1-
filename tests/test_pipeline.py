@@ -59,6 +59,26 @@ def test_new_index_requires_new_training_profile_and_horizon():
     with pytest.raises(ValueError): check_training_profile(index, cfg)
 
 
+@pytest.mark.parametrize('key,value', [('chunk_size', 50), ('batch_size', 4), ('learning_rate', 1e-4),
+                                     ('loss_reduction', 'valid_elements'), ('gradient_clip_norm', 1.)])
+def test_paper_profile_refuses_silent_algorithm_changes(key, value):
+    task, scene = profiles(); scene['bottle']['y'] = 0.
+    index = {'task_profile': PROFILE, 'simulation_task_config': task, 'simulation_scene_config': scene,
+             'sampling_region': 'disk', 'position_radius_m': .02}
+    cfg = yaml.safe_load((ROOT/'configs/task5_act.yaml').read_text())
+    cfg[key] = value
+    with pytest.raises(ValueError, match='Paper-aligned'): check_training_profile(index, cfg)
+
+
+def test_paper_profile_requires_every_step_ensemble():
+    task, scene = profiles(); scene['bottle']['y'] = 0.
+    index = {'task_profile': PROFILE, 'simulation_task_config': task, 'simulation_scene_config': scene,
+             'sampling_region': 'disk', 'position_radius_m': .02}
+    cfg = yaml.safe_load((ROOT/'configs/task5_act.yaml').read_text())
+    cfg['rollout']['query_every'] = 2
+    with pytest.raises(ValueError, match='Paper inference'): check_training_profile(index, cfg)
+
+
 def preflight_fixture(path, cfg):
     # Synthetic receipt exercises admission logic, NOT physics validation.
     report = {'task_profile': PROFILE, 'passed': True, 'source_hashes': source_hashes(),

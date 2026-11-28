@@ -1,4 +1,4 @@
-"""Step-based ACT training; all approved episodes, no validation/test split."""
+"""ACT training with reproducible episode epochs; all approved episodes train."""
 import argparse
 from datetime import datetime, timezone
 import fcntl
@@ -14,7 +14,7 @@ import torch
 from torch.utils.data import DataLoader
 import yaml
 
-from .act_data import ACTDataset, StepBatchSampler, digest, read_index, statistics, write_json
+from .act_data import ACTDataset, EpisodeBatchSampler, StepBatchSampler, digest, read_index, statistics, write_json
 from .act_model import ACT, act_loss
 from .collect import source_hashes
 from .scene import ROOT
@@ -84,6 +84,10 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
     if tiny_model:
         cfg.update(hidden_dim=32, heads=4, encoder_layers=1, decoder_layers=1,
                    feedforward_dim=64, chunk_size=4, batch_size=1, dropout=0., pretrained_backbone=False)
+    if cfg.get('steps') is None:
+        if cfg.get('sampling') != 'episode_epoch' or cfg.get('epochs', 0) < 1:
+            raise ValueError('Epoch-based training requires episode sampling and positive epochs')
+        cfg['steps'] = cfg['epochs']*((len(index['episodes'])+cfg['batch_size']-1)//cfg['batch_size'])
     if workers is not None:
         cfg['workers'] = workers
     if cfg['steps'] < 1 or cfg['batch_size'] < 1 or cfg['workers'] < 0:
@@ -109,7 +113,7 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
             raise ValueError('Data, source, config, smoke mode or device changed; resume refused')
         stats = json.loads((out/'normalization.json').read_text())
     else:
-        stats = statistics(index, cfg['std_floor'])
+        stats = statistics(index, cfg['std_floor'], cfg.get('statistics_ddof', 0))
         write_json(out/'fingerprint.json', fingerprint)
         write_json(out/'normalization.json', stats)
         write_json(out/'training_index.json', index)
@@ -146,7 +150,10 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
             retained = [s for s in log.read_text().splitlines() if s and json.loads(s)['step'] <= start]
             log.write_text(''.join(s+'\n' for s in retained))
     data = ACTDataset(index, stats, cfg['chunk_size'])
-    sampler = StepBatchSampler(len(data), cfg['batch_size'], start, cfg['steps'], cfg['seed'])
+    if cfg.get('sampling') == 'episode_epoch':
+        sampler = EpisodeBatchSampler([len(v[0]) for v in data.values], cfg['batch_size'], start, cfg['steps'], cfg['seed'])
+    else:
+        sampler = StepBatchSampler(len(data), cfg['batch_size'], start, cfg['steps'], cfg['seed'])
     kwargs = {'num_workers': cfg['workers'], 'pin_memory': dev.type == 'cuda'}
     if cfg['workers']:
         kwargs.update(multiprocessing_context='spawn', prefetch_factor=2)
@@ -161,11 +168,15 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
         for step, batch in enumerate(loader, start+1):
             batch = move_batch(batch, dev)
             pred, mu, logvar = model(batch['qpos'], batch['images'], batch['actions'], batch['is_pad'])
-            loss, metrics = act_loss(pred, batch['actions'], batch['is_pad'], mu, logvar, cfg['kl_weight'])
+            loss, metrics = act_loss(pred, batch['actions'], batch['is_pad'], mu, logvar, cfg['kl_weight'],
+                                     cfg.get('loss_reduction', 'valid_elements'))
             if not torch.isfinite(loss):
                 raise RuntimeError('Non-finite loss; stop and preserve run')
             optimizer.zero_grad(set_to_none=True); loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), cfg['gradient_clip_norm'], error_if_nonfinite=True)
+            clip = cfg.get('gradient_clip_norm')
+            # Infinity measures/checks the gradient without changing finite values.
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), float('inf') if clip is None else clip,
+                                                 error_if_nonfinite=True)
             optimizer.step()
             row = {'step': step, 'loss': float(loss.detach()), 'l1': float(metrics['l1']),
                    'kl': float(metrics['kl']), 'gradient_norm': float(norm),
@@ -206,7 +217,7 @@ def train(index_path, config_path, output_root, device='cuda', resume=None,
 def main():
     p = argparse.ArgumentParser(description='Train two-view left-side ACT on all approved episodes')
     p.add_argument('--index', type=Path, required=True)
-    p.add_argument('--config', type=Path, default=ROOT/'configs/task4_act.yaml')
+    p.add_argument('--config', type=Path, default=ROOT/'configs/task5_act.yaml')
     p.add_argument('--output', type=Path, default=Path(os.environ.get('R1_OUTPUT_DIR', ROOT/'outputs/phase4-act')))
     p.add_argument('--device', default='cuda')
     p.add_argument('--resume', type=Path)

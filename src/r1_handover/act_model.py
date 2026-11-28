@@ -1,4 +1,4 @@
-"""ACT adaptation: two RGB views, 11 actual joints -> 50x11 target commands.
+"""ACT adaptation: two RGB views, 11 actual joints -> Kx11 target commands.
 
 Architecture follows Zhao et al.'s ACT/DETR CVAE; implemented with current
 PyTorch. Source references and intentional differences: docs/ACT_TRAINING.md.
@@ -6,6 +6,7 @@ ACT reference copyright (c) 2023 Tony Z. Zhao (MIT); DETR reference copyright
 (c) Facebook, Inc. and affiliates (Apache-2.0). Notices retained in licenses/.
 No environment state, timestamps, right camera or tactile arguments exist here.
 """
+from copy import deepcopy
 import math
 
 import torch
@@ -71,6 +72,9 @@ class ACT(nn.Module):
         if cfg['cameras'] != ['head', 'left_wrist'] or (cfg['state_dim'], cfg['action_dim']) != (11, 11):
             raise ValueError('This release requires two views and 11 left-side channels')
         self.cfg = dict(cfg)
+        self.paper_aligned = cfg.get('model_revision', 'legacy_v1') == 'act_paper_v2'
+        if cfg.get('model_revision', 'legacy_v1') not in ('legacy_v1', 'act_paper_v2'):
+            raise ValueError('Unknown ACT model revision')
         d, k, z = cfg['hidden_dim'], cfg['chunk_size'], cfg['latent_dim']
         if d % 4 or d % cfg['heads']:
             raise ValueError('Hidden dimension must be divisible by 4 and attention heads')
@@ -82,14 +86,30 @@ class ACT(nn.Module):
         self.state_proj = nn.Linear(11, d)
         self.z_proj = nn.Linear(z, d)
         self.extra_pos = nn.Embedding(2, d)  # z, qpos; no extra source token for a view ID
-        self.camera_pos = nn.Embedding(2, d)
+        # The author's model reuses each camera's 2D positions without a view ID.
+        self.camera_pos = None if self.paper_aligned else nn.Embedding(2, d)
         args = (d, cfg['heads'], cfg['feedforward_dim'], cfg['dropout'])
-        self.policy_encoder = nn.ModuleList([EncoderLayer(*args) for _ in range(cfg['encoder_layers'])])
-        self.decoder = nn.ModuleList([DecoderLayer(*args) for _ in range(cfg['decoder_layers'])])
-        self.decoder_norm = nn.LayerNorm(d)
+        if self.paper_aligned:
+            encoder, decoder = EncoderLayer(*args), DecoderLayer(*args)
+            self.policy_encoder = nn.ModuleList([deepcopy(encoder) for _ in range(cfg['encoder_layers'])])
+            self.decoder = nn.ModuleList([deepcopy(decoder) for _ in range(cfg['decoder_layers'])])
+            self.decoder_norm = nn.LayerNorm(d)
+            # DETR resets policy transformer matrices, not embeddings/backbone.
+            for stack in (self.policy_encoder, self.decoder):
+                for param in stack.parameters():
+                    if param.dim() > 1:
+                        nn.init.xavier_uniform_(param)
+        else:
+            self.policy_encoder = nn.ModuleList([EncoderLayer(*args) for _ in range(cfg['encoder_layers'])])
+            self.decoder = nn.ModuleList([DecoderLayer(*args) for _ in range(cfg['decoder_layers'])])
+            self.decoder_norm = nn.LayerNorm(d)
         self.queries = nn.Embedding(k, d)
         self.action_head = nn.Linear(d, 11)
-        self.posterior = nn.ModuleList([EncoderLayer(*args) for _ in range(cfg['encoder_layers'])])
+        if self.paper_aligned:
+            posterior = EncoderLayer(*args)
+            self.posterior = nn.ModuleList([deepcopy(posterior) for _ in range(cfg['encoder_layers'])])
+        else:
+            self.posterior = nn.ModuleList([EncoderLayer(*args) for _ in range(cfg['encoder_layers'])])
         self.cls = nn.Embedding(1, d)
         self.posterior_q = nn.Linear(11, d)
         self.posterior_a = nn.Linear(11, d)
@@ -124,8 +144,10 @@ class ACT(nn.Module):
             raise ValueError('Expected standard stride-32 ResNet output 15x20')
         visual = features.flatten(2).transpose(1, 2).reshape(b, 2*h*w, d)
         pos = image_position(h, w, d, images.device)
-        # Add a learned camera identity to each spatial position; no additional tokens.
-        pos = (pos[None]+self.camera_pos.weight[:, None]).reshape(1, 2*h*w, d)
+        if self.camera_pos is None:
+            pos = pos.repeat(2, 1)[None]
+        else:
+            pos = (pos[None]+self.camera_pos.weight[:, None]).reshape(1, 2*h*w, d)
         source = torch.cat((self.z_proj(z)[:, None], self.state_proj(qpos)[:, None], visual), 1)
         source_pos = torch.cat((self.extra_pos.weight[None], pos), 1)
         self.last_source_shape = tuple(source.shape)
@@ -138,8 +160,14 @@ class ACT(nn.Module):
         return self.action_head(self.decoder_norm(decoded)), mu, logvar
 
 
-def act_loss(prediction, actions, is_pad, mu, logvar, kl_weight):
+def act_loss(prediction, actions, is_pad, mu, logvar, kl_weight, reduction='valid_elements'):
     valid = (~is_pad).unsqueeze(-1)
-    l1 = ((prediction-actions).abs()*valid).sum()/(valid.sum()*actions.shape[-1]).clamp_min(1)
+    masked = (prediction-actions).abs()*valid
+    if reduction == 'all_elements':
+        l1 = masked.mean()  # author's policy.py: masked L1, then full tensor mean
+    elif reduction == 'valid_elements':
+        l1 = masked.sum()/(valid.sum()*actions.shape[-1]).clamp_min(1)
+    else:
+        raise ValueError('Unknown masked L1 reduction')
     kl = (-.5*(1+logvar-mu.square()-logvar.exp()).sum(-1)).mean()
     return l1+kl_weight*kl, {'l1': l1.detach(), 'kl': kl.detach()}
