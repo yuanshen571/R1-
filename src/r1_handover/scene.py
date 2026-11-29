@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ARM_SUFFIXES = ["shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_roll"]
 HAND_SUFFIXES = ["thumb_cmc_pitch", "thumb_cmc_yaw", "index_mcp_pitch", "middle_mcp_pitch", "ring_mcp_pitch", "pinky_mcp_pitch"]
 FINGERS = ["palm", "thumb", "index", "middle", "ring", "pinky"]
+DEFAULT_TABLE_RGBA = [0.42, 0.28, 0.17, 1.0]
 
 
 def numbers(value):
@@ -209,8 +210,14 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
         front_x = float(max(fronts)) + config['table']['gap_to_robot_front']
     table = config['table']
     table_center = [front_x + table['length_x'] / 2, 0, table['top_z'] - table['thickness'] / 2]
+    # Surface colour is presentation only: default keeps the historical brown
+    # tabletop, while task 008 opts into an explicit black RGBA in its config.
+    table_rgba = table.get('rgba', DEFAULT_TABLE_RGBA)
+    if len(table_rgba) != 4 or not np.all(np.isfinite(table_rgba)) or not np.all(
+            (np.asarray(table_rgba) >= 0) & (np.asarray(table_rgba) <= 1)):
+        raise ValueError('Table RGBA must be four finite values in [0, 1]')
     element(world, "geom", name="floor", type="plane", size="3 3 0.1", rgba="0.2 0.23 0.27 1", friction="0.8 0.005 0.0001")
-    element(world, "geom", name="table_top", type="box", pos=fmt(table_center), size=fmt([table['length_x']/2, table['width_y']/2, table['thickness']/2]), rgba="0.42 0.28 0.17 1", friction="0.7 0.005 0.0001", condim="4")
+    element(world, "geom", name="table_top", type="box", pos=fmt(table_center), size=fmt([table['length_x']/2, table['width_y']/2, table['thickness']/2]), rgba=fmt(table_rgba), friction="0.7 0.005 0.0001", condim="4")
     for x in [front_x + 0.07, front_x + table['length_x'] - 0.07]:
         for y in [-table['width_y']/2 + 0.07, table['width_y']/2 - 0.07]:
             h = (table['top_z'] - table['thickness'])/2
@@ -287,6 +294,7 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
         'model_sources': json.loads((ROOT/'configs/models.lock.json').read_text()),
         'channels': channels, 'pelvis_world_pos': pos, 'table_front_x': front_x,
         'bottle_radius_m': radius, 'bottle_initial_pos': [bx,bottle['y'],bz],
+        'table_top_rgba': [float(v) for v in table_rgba],
         'camera_calibration': 'UNVERIFIED_PREVIEW_ONLY', 'mount_calibration': 'PROVISIONAL',
         'tactile': {'type': 'simulated_contact_normal_force', 'unit': 'N', 'regions': FINGERS, 'hardware_equivalent': False},
         'hand_geometry': 'official convex collision meshes used for both rendering and collisions',

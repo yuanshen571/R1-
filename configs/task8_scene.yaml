@@ -1,0 +1,124 @@
+table:
+  top_z: 0.79
+  length_x: 1.0
+  width_y: 1.0
+  thickness: 0.04
+  rgba:
+  - 0.03
+  - 0.03
+  - 0.03
+  - 1.0
+  front_x: null
+  gap_to_robot_front: 0.09
+robot:
+  head_top_z: 1.31
+  home_left:
+  - 0.07024459990097016
+  - -0.13690956247487104
+  - 0.3096396694507102
+  - -0.10670696119567832
+  - -1.4621298005810768
+  home_right:
+  - 0.0
+  - -0.65
+  - 0.0
+  - -0.3
+  - 0.0
+  arm_kp: 80
+  arm_kv: 8
+hands:
+  left:
+    pos:
+    - 0.075
+    - 0.0
+    - 0.0
+    rpy:
+    - -1.5707963267948966
+    - 0.0
+    - -1.5707963267948966
+  right:
+    pos:
+    - 0.075
+    - 0.0
+    - 0.0
+    rpy:
+    - 0.0
+    - 1.5707963267948966
+    - 0.0
+  kp: 3.0
+  kv: 0.12
+  force_limit: 1.0
+  friction:
+  - 0.8
+  - 0.005
+  - 0.0001
+  home_left:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  home_right:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+bottle:
+  height: 0.12
+  circumference: 0.2
+  mass: 0.12
+  x: null
+  edge_distance: 0.12
+  y: 0.0
+  friction:
+  - 0.6
+  - 0.005
+  - 0.0001
+  spawn_clearance: 0.002
+simulation:
+  timestep: 0.002
+  seed: 7
+  contact_rate_hz: 20
+  noslip_iterations: 3
+cameras:
+  preview_fovy: 80
+  head_pitch_down_deg: 55
+  wrist_fovy: 70
+  wrist_mounts:
+    left:
+      pos:
+      - 0.03
+      - -0.012
+      - -0.012
+      xyaxes:
+      - 1
+      - 0
+      - 0
+      - 0
+      - -1
+      - 0
+      calibration: forward_axis_confirmed_from_right_view_left_roll_unmeasured
+    right:
+      pos:
+      - 0.03
+      - 0.012
+      - -0.012
+      xyaxes:
+      - -1
+      - 0
+      - 0
+      - 0
+      - 1
+      - 0
+      calibration: right_view_direction_reference_roll_and_extrinsics_unmeasured
+  head_front_clearance: 0.03
+  head_top_offset: 0.07
+  width: 640
+  height: 480
+task:
+  name: 008_black_table_left_pick_place
+  fixed_place_displacement: null
+  stage: left_five_finger_pick_place_review

@@ -15,12 +15,17 @@ from .sampling import in_region
 PROFILE = 'leftward_12cm_forward_wrist_v1'
 AUTHORIZATION = 'user_authorized_new_leftward_collection_and_training'
 TASK7_PROFILE = 'leftward_12cm_left_mount_rx_minus90_v2'
+TASK8_PROFILE = 'leftward_12cm_left_mount_rx_minus90_black_table_v1'
+ALIGNED_MOUNT_PROFILES = (TASK7_PROFILE, TASK8_PROFILE)
 AUTHORIZATIONS = {
     PROFILE: AUTHORIZATION,
     TASK7_PROFILE: 'user_authorized_task007_new_mount_collection_and_training',
+    TASK8_PROFILE: 'user_authorized_task008_black_table_collection_and_training',
 }
 TASK7_HOME = [0.07024459990097016, -0.13690956247487104, 0.3096396694507102,
               -0.10670696119567832, -1.4621298005810768]
+DEFAULT_TABLE_RGBA = [0.42, 0.28, 0.17, 1.0]
+TASK8_TABLE_RGBA = [0.03, 0.03, 0.03, 1.0]
 
 
 def check_profile(task, scene, profile=PROFILE):
@@ -43,24 +48,36 @@ def check_profile(task, scene, profile=PROFILE):
             or not np.allclose(-np.cross(x, y), [0., 0., 1.], atol=1e-10)):
         raise ValueError('Left wrist preview must use the corrected position and wrist-to-fingers optical axis')
 
-    if profile == TASK7_PROFILE:
+    if profile in ALIGNED_MOUNT_PROFILES:
         from scipy.spatial.transform import Rotation
+        label = 'Task 007' if profile == TASK7_PROFILE else 'Task 008'
         mount = scene['hands']['left']
         expected_rotation = Rotation.from_euler('xyz', [-np.pi/2, 0., -np.pi/2]).as_matrix()
         if (not np.allclose(mount['pos'], [.075, 0., 0.], atol=1e-12, rtol=0)
                 or not np.allclose(Rotation.from_euler('xyz', mount['rpy']).as_matrix(),
                                    expected_rotation, atol=1e-12, rtol=0)):
-            raise ValueError('Task 007 requires the photo-aligned left fixed mount, not the old mount')
+            raise ValueError(f'{label} requires the photo-aligned left fixed mount, not the old mount')
         for home in (task['scene'].get('fixed_left_home', []), scene['robot']['home_left']):
             if np.shape(home) != (5,) or not np.allclose(home, TASK7_HOME, atol=1e-12, rtol=0):
-                raise ValueError('Task 007 requires the recorded common palm-up left home')
+                raise ValueError(f'{label} requires the recorded common palm-up left home')
         if not np.array_equal(scene['hands']['home_left'], np.zeros(6)):
-            raise ValueError('Task 007 starts with all six left-hand channels open')
+            raise ValueError(f'{label} starts with all six left-hand channels open')
+        table_rgba = list(scene['table'].get('rgba', DEFAULT_TABLE_RGBA))
+        if profile == TASK8_PROFILE:
+            if not np.allclose(table_rgba, TASK8_TABLE_RGBA, atol=1e-12, rtol=0):
+                raise ValueError('Task 008 requires the explicit black tabletop RGBA')
+        elif not np.allclose(table_rgba, DEFAULT_TABLE_RGBA, atol=1e-12, rtol=0):
+            raise ValueError('Task 007 keeps the historical brown tabletop; the black table belongs to task 008')
 
 
 def check_training_profile(index, config):
-    if config.get('expected_task_profile') == TASK7_PROFILE and config.get('model_revision') != 'act_paper_v2':
-        raise ValueError('Task 007 requires the successful paper-aligned ACT model revision')
+    profile = config.get('expected_task_profile')
+    if profile in ALIGNED_MOUNT_PROFILES:
+        label = 'Task 007' if profile == TASK7_PROFILE else 'Task 008'
+        if config.get('model_revision') != 'act_paper_v2':
+            raise ValueError(f'{label} requires the successful paper-aligned ACT model revision')
+        if config.get('cameras') != ['head', 'left_wrist']:
+            raise ValueError(f'{label} is a two-view policy: head and left wrist only')
     if config.get('model_revision') == 'act_paper_v2':
         required = dict(chunk_size=100, batch_size=8, learning_rate=1e-5, backbone_learning_rate=1e-5,
                         hidden_dim=512, heads=8, encoder_layers=4, decoder_layers=7, feedforward_dim=3200,

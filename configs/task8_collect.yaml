@@ -1,0 +1,28 @@
+task_id: 008_black_table_vision_demonstrations
+count: 100
+max_attempts: 300
+seed: 20261129
+task_config: configs/task8_motion.yaml
+scene_config: configs/task8_scene.yaml
+sampling_region: disk
+position_radius_m: 0.02
+position_range_m:
+- 0.02
+- 0.02
+image_fps: 25
+state_hz: 50
+image_width: 640
+image_height: 480
+jpeg_quality: 95
+review_video_fps: 25
+splits:
+- 100
+- 0
+- 0
+cameras:
+  head: head_preview
+  left_wrist: left_wrist_preview
+  right_wrist: right_wrist_preview
+task_profile: leftward_12cm_left_mount_rx_minus90_black_table_v1
+preflight_required: true
+preflight_record_video: true

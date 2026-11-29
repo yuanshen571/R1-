@@ -1,3 +1,13 @@
+# 当前任务008：黑桌、双路图像、重采100条与一次闭环（2026-11-29）
+
+用户最新明确要求按 `docs/EXECUTOR_TASK_008.md` 执行：在任务七成功的场景、安装和动作基础上只把桌面改成黑色，重新采100条、全部训练一个新 ACT 模型，最后在新物理实例中测试一次并保留完整录像。服务器工作区 `/home/yang/ACT`、仓库 `/home/yang/ACT/R1-`、共享环境 `envs/r1-shared` 不变；本机负责代码与检查，正式流程由服务器执行 AI 运行。
+
+- 新任务标识 `leftward_12cm_left_mount_rx_minus90_black_table_v1`，配置 `configs/task8_{scene,motion,collect,act}.yaml`，入口 `scripts/task8.sh`（preview/center/preflight/collect/approve/train/rollout），中心轨迹入口 `r1_handover.task8`。任务007/009的索引与 checkpoint 不可混用。
+- 桌面颜色改为配置项 `table.rgba`，缺省仍是历史棕色；任务008显式 `[0.03,0.03,0.03,1]`，并从生成的 MJCF 与编译后的 `geom_rgba` 复核。`check_profile` 拒绝把黑桌用于任务007、棕色桌面用于任务008。
+- 左手安装、home、相机、圆盘采样区、瓶子几何与物理阈值全部沿用任务007，不因黑桌改动。策略仍是 `['head','left_wrist']` 两路、602×512；三路 RGB 存储格式保留，右腕不进网络。
+- 种子：采集20261129、训练20261129、最终测试20261130。先黑桌预览→中心完整录像→9点预检→3条先导→独立100条→全部训练→一次22秒闭环；证据目录 `outputs/r1-handover/phase8-black-table-dual/session_<UTC>/`。
+- 不得用任务七数据/权重凑数，不降低阈值、不改home；失败保留原录像并报告，不换种子重试。人审 `human_accepted=false`、`human_review_completed=false`，训练资格来自本次明确授权。
+
 # 当前任务007：新安装重新采集、训练和测试（2026-11-28）
 
 用户最新明确要求：直接编写任务七，使用新左手固定安装重新做100条数据，全部用于新模型训练，最后独立测试策略并保留录像。当前入口为 `docs/EXECUTOR_TASK_007.md`；本轮本机负责程序、任务单、检查和GitHub交付，服务器正式流程由用户的执行AI运行。本次不连接实体机器人，不启动服务器长训练。
