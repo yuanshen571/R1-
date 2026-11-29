@@ -39,9 +39,9 @@ def test_task8_config_is_task7_plus_black_table_and_new_seeds():
     assert act['seed'] == 20261129 and act['rollout']['seed'] == 20261130
     assert act['expected_task_profile'] == TASK8_PROFILE
     assert act['cameras'] == ['head', 'left_wrist']
-    for key in set(old_act)-{'task_id', 'seed', 'expected_task_profile'}:
+    for key in set(old_act)-{'task_id', 'seed', 'expected_task_profile', 'rollout'}:
         assert act[key] == old_act[key], key
-    assert act['rollout']['seed'] != old_act['rollout']['seed']
+    assert act['rollout'] == {**old_act['rollout'], 'seed': 20261130}
     validate_config(collect)
 
 
