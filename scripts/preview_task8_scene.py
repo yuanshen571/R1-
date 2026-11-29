@@ -68,7 +68,7 @@ def main():
         'task_profile': TASK8_PROFILE,
         'compiled_table_top_rgba': rgba,
         'configured_table_rgba': TASK8_TABLE_RGBA,
-        'table_xml_rgba': (out/'prepared/generated/scene.xml').read_text().split('name="table_top"')[1].split('rgba="')[1].split('"')[0],
+        'table_xml_rgba': (out/'generated/scene.xml').read_text().split('name="table_top"')[1].split('rgba="')[1].split('"')[0],
         'images': ['head_preview.png', 'left_wrist_preview.png', 'overview.png', 'hand_closeup.png'],
         'source_hashes': source_hashes(),
         'human_review_required': True,
