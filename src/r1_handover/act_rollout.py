@@ -20,7 +20,7 @@ from PIL import Image
 import torch
 import yaml
 
-from .act_data import CAMERAS, digest, write_json
+from .act_data import digest, write_json
 from .act_model import ACT
 from .act_inference import TemporalEnsembler
 from .act_evaluation import Evaluator
@@ -72,16 +72,16 @@ def fresh_scene(index, out, seed):
     return scene
 
 
-def observation(scene, renderer):
-    """Exactly two RGB views and 11 actual joint angles. JPEG95 matches training."""
-    images, streams = image_observation(scene, renderer)
+def observation(scene, renderer, cameras):
+    """The policy's own RGB views and 11 actual joint angles. JPEG95 matches training."""
+    images, streams = image_observation(scene, renderer, cameras)
     return images, joint_observation(scene), streams
 
 
-def image_observation(scene, renderer):
+def image_observation(scene, renderer, cameras):
     """Capture only when a new frame is due; never synthesize future images."""
     streams, decoded = [], []
-    for name in CAMERAS:
+    for name in cameras:
         renderer.update_scene(scene.data, camera=name+'_preview')
         stream = BytesIO()
         Image.fromarray(renderer.render()).save(stream, format='JPEG', quality=95, subsampling=0)
@@ -106,6 +106,7 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
     if checkpoint.get('format') != 'r1_act_checkpoint_v1':
         raise ValueError('Unsupported checkpoint')
     cfg = checkpoint['fingerprint']['config']
+    cameras = list(cfg['cameras'])
     if expected_task_profile is not None and cfg.get('expected_task_profile') != expected_task_profile:
         raise ValueError('Checkpoint task profile mismatch; use the new task-specific final.pt')
     if checkpoint['fingerprint']['smoke_test'] and not diagnostic_smoke:
@@ -174,7 +175,7 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
     record()
     print(f'Autonomous rollout: {out}', flush=True)
     with mujoco.Renderer(m, 480, 640) as renderer, h5py.File(out/'policy_observations.hdf5', 'w') as obs_file:
-        obs_file.attrs.update(complete=False, cameras=json.dumps(CAMERAS),
+        obs_file.attrs.update(complete=False, cameras=json.dumps(cameras),
                               note='Only actual policy inputs; separate trajectory.npz contains privileged replay state')
         n_queries = (steps+every-1)//every
         t_store = obs_file.create_dataset('time', (n_queries,), dtype='f8')
@@ -182,13 +183,13 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
         q_store = obs_file.create_dataset('qpos', (n_queries, 11), dtype='f4')
         images_group = obs_file.create_group('images')
         image_store = {name: images_group.create_dataset(name, (n_queries,), dtype=h5py.vlen_dtype(np.dtype('uint8')))
-                       for name in CAMERAS}
+                       for name in cameras}
         try:
             images = streams = image_time = None
             for step in range(steps):
                 if step % every == 0:
                     if images is None or step % image_every == 0:
-                        images, streams = image_observation(scene, renderer)
+                        images, streams = image_observation(scene, renderer, cameras)
                         image_time = float(d.time)
                     qpos = joint_observation(scene)
                     with torch.inference_mode():
@@ -202,7 +203,7 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
                     i = len(queries)
                     t_store[i], q_store[i] = float(d.time), qpos
                     image_time_store[i] = image_time
-                    for name, stream in zip(CAMERAS, streams, strict=True):
+                    for name, stream in zip(cameras, streams, strict=True):
                         image_store[name][i] = np.frombuffer(stream, dtype=np.uint8)
                     queries.append({'time': float(d.time), 'image_time': image_time, 'prediction': predicted.copy(),
                                     'inference_wall_s': time.monotonic()-start})
@@ -256,7 +257,8 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
                   human_review_required=True, diagnostic_smoke=diagnostic_smoke,
                   real_time_performance_not_established=True)
     write_json(out/'result.json', result)
-    video = dict(task['video'], observation_cameras=['head_preview', 'left_wrist_preview'])
+    video = dict(task['video'], observation_cameras=task['video'].get(
+        'observation_cameras', [f'{name}_preview' for name in cameras]))
     try:
         render_recording(scene, out, video, cfg['rollout']['video_fps'] if video_fps is None else video_fps)
         from .collect import validate_videos

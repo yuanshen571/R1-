@@ -1,3 +1,16 @@
+# 当前任务009：黑桌、移除左腕相机、仅头部输入、重采100条与一次闭环（2026-11-29）
+
+用户最新明确要求按 `docs/EXECUTOR_TASK_009.md` 执行：在任务七成功的场景、安装和动作基础上使用黑色桌面，**取消左腕虚拟相机**，策略只用头部图像；独立新采100条、全部训练一个新模型，最后在新物理实例中测试一次并保留完整录像。服务器工作区 `/home/yang/ACT`、仓库 `/home/yang/ACT/R1-`、共享环境 `envs/r1-shared` 不变；本机负责代码与检查，正式流程由服务器执行 AI 运行。
+
+- 新任务标识 `leftward_12cm_left_mount_rx_minus90_black_table_head_only_v1`；配置 `configs/task9_{scene,motion,collect,act}.yaml`；入口 `scripts/task9.sh`（preview/center/preflight/collect/approve/train/rollout）；中心轨迹 `r1_handover.task9`；预览 `scripts/preview_task9_scene.py`；证据目录 `outputs/r1-handover/phase9-black-table-head-only/session_<UTC>/`。
+- 相机逐侧启用：`scene.py` 按 `cameras.enabled` 编译，任务009为 `['head']` 且删除 `wrist_mounts`，生成 MJCF 与编译模型都不含 `left_wrist_preview`；`mj_name2id` 必须返回 −1。任务007/008 未改，仍编译双腕相机。
+- 策略输入 `['head']`：源 token 302×512，动作 100×11；任务007/008 仍 602×512。`act_data`/`ACTDataset`/`act_model`/`act_rollout`/`recording`/`pipeline_checks` 都从配置或索引取相机清单，不再以全局常量假设双路。
+- 采集 HDF5 只保存 head RGB（`camera_names == ['head']`），仿真验证三路录像仍保留；`observations.mp4` 为单路 640×480、25fps，无黑图或左右拼接；策略不读取右腕图像。
+- 黑桌 `table.rgba [0.03,0.03,0.03,1]`、瓶子几何/质量、左安装 `[0.075,0,0]`+`[-π/2,0,-π/2]`、共同 home、圆盘半径2cm、圆盘中心距桌边12cm全部沿用任务007；不改物理阈值，失败仍保留证据。
+- 种子：采集20261129、训练20261129、最终测试20261130；同采样算法但不得复制任务008的轨迹/JPEG。ACT：仅ImageNet骨干、batch8、26000更新、100步块、每50Hz步查询与时间集成、2000轮。
+- 交付：三段 mp4（observations 仅 head）、policy_observations.hdf5（仅 head）、policy_queries.npz、trajectory.npz、result.json、provenance.json、MJCF 无左腕相机证明、302token 前反向记录、9点预检、100条审计、训练曲线与全部 SHA；分别报告 physics_passed/task_success/videos_completed，不称成功率。
+- 人审保持 `human_accepted=false`、`human_review_completed=false`；训练资格来自本次明确授权。不连接实体机器人，不自动实机运行。
+
 # 当前任务008：黑桌、双路图像、重采100条与一次闭环（2026-11-29）
 
 用户最新明确要求按 `docs/EXECUTOR_TASK_008.md` 执行：在任务七成功的场景、安装和动作基础上只把桌面改成黑色，重新采100条、全部训练一个新 ACT 模型，最后在新物理实例中测试一次并保留完整录像。服务器工作区 `/home/yang/ACT`、仓库 `/home/yang/ACT/R1-`、共享环境 `envs/r1-shared` 不变；本机负责代码与检查，正式流程由服务器执行 AI 运行。

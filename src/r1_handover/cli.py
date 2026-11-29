@@ -32,8 +32,9 @@ def render(scene, out):
             renderer.update_scene(scene.data,camera=camera)
             Image.fromarray(renderer.render()).save(out/f'{side}_hand.png')
     cfg = scene.metadata['config']['cameras']
+    enabled = cfg.get('enabled', ['head', 'left_wrist', 'right_wrist'])
     with mujoco.Renderer(scene.model,height=cfg['height'],width=cfg['width']) as renderer:
-        for name in ['head_preview','left_wrist_preview','right_wrist_preview']:
+        for name in [f'{side}_preview' if side != 'head' else 'head_preview' for side in enabled]:
             renderer.update_scene(scene.data,camera=name)
             Image.fromarray(renderer.render()).save(out/f'{name}.png')
 

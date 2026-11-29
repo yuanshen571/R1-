@@ -38,7 +38,7 @@ def validate_episode(path, decode_all=True):
     with h5py.File(path, 'r') as f:
         assert f.attrs['format'] == FORMAT and f.attrs['complete']
         names = json.loads(f.attrs['camera_names'])
-        assert names == ['head', 'left_wrist', 'right_wrist']
+        assert names in (['head', 'left_wrist', 'right_wrist'], ['head'])
         n = len(f['time']); m = len(f['observations/image_time'])
         assert n > 1 and f['action'].shape == f['observations/qpos'].shape == (n, 11)
         t = f['time'][:]; image_t = f['observations/image_time'][:]
@@ -67,9 +67,10 @@ def validate_episode(path, decode_all=True):
                     im.load()
     # Exercise tail padding; future actions are labels, never an observation.
     sample = load_sample(path, n-1, 8)
-    assert sample['images'].shape == (3, 480, 640, 3)
+    assert sample['images'].shape == (len(names), 480, 640, 3)
     assert sample['is_pad'].tolist() == [False]+[True]*7
     return {'valid': True, 'state_action_samples': n, 'image_samples_per_camera': m,
+            'camera_names': names,
             'max_image_age_s': float(age.max()), 'all_jpegs_decoded': decode_all,
             'file_bytes': Path(path).stat().st_size}
 

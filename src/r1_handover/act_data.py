@@ -14,7 +14,8 @@ import yaml
 
 from .dataset import FORMAT, validate_episode
 
-CAMERAS = ['head', 'left_wrist']
+DEFAULT_CAMERAS = ['head', 'left_wrist']
+VALID_CAMERA_LISTS = (['head', 'left_wrist', 'right_wrist'], DEFAULT_CAMERAS, ['head'])
 APPROVAL = 'User confirmed all 100 demonstrations acceptable and requested all 100 for training; no held-out split.'
 
 
@@ -56,6 +57,9 @@ def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
         raise ValueError('Review rows must match the full batch')
     if any(r['decision'] not in ('pending', 'accept') for r in review):
         raise ValueError('Existing rejection/unknown review decision requires reconciliation')
+    cameras = list(manifest['config']['cameras'])
+    if cameras not in VALID_CAMERA_LISTS:
+        raise ValueError('Unsupported collected camera list')
     rows, common_home, common_schema = [], None, None
     for e in episodes:
         path = (batch/e['path']).resolve()
@@ -94,7 +98,7 @@ def approve_batch(batch, output, local_check=False, authorized_pipeline=False):
              'approval_basis': ('User authorized a fresh 100-episode leftward collection, technical checks, training and one final rollout; no claim of prior human review of new episodes.'
                                 if authorized_pipeline else APPROVAL) if not local_check else 'LOCAL TEST FIXTURE ONLY; not server acceptance',
              'local_check': local_check, 'usable_for_training': True,
-             'split_policy': 'all_train_no_validation_no_test', 'cameras': CAMERAS,
+             'split_policy': 'all_train_no_validation_no_test', 'cameras': cameras,
              'fixed_initial_left_qpos_rad': common_home.tolist(), 'schema': common_schema,
              'simulation_scene_config': yaml.safe_load((batch/'reference/resolved_scene.yaml').read_text()),
              'simulation_task_config': yaml.safe_load((batch/episodes[0]['path']/'task_config.yaml').read_text()),
@@ -121,7 +125,7 @@ def read_index(path, verify_hashes=True):
     authorized = (profile in AUTHORIZATIONS and index.get('user_authorized_training') is True
                   and index.get('approval_kind') == AUTHORIZATIONS[profile])
     if (index.get('format') != 'r1_act_all_train_v1' or not (index.get('human_accepted') or authorized)
-            or not index.get('usable_for_training') or index.get('cameras') != CAMERAS
+            or not index.get('usable_for_training') or index.get('cameras') not in VALID_CAMERA_LISTS
             or index.get('split_policy') != 'all_train_no_validation_no_test'):
         raise ValueError('Explicitly approved all-training index required')
     episodes = index['episodes']
@@ -160,6 +164,9 @@ class ACTDataset:
     """Map dataset. No audit NPZ, bottle truth, phase, timestamps or right view exposed."""
     def __init__(self, index, stats, chunk_size):
         self.episodes, self.chunk_size = index['episodes'], chunk_size
+        self.cameras = list(index['cameras'])
+        if self.cameras not in VALID_CAMERA_LISTS:
+            raise ValueError('Unsupported camera list in training index')
         self.stats = {k: np.asarray(v, np.float32) for k, v in stats.items() if k.endswith(('_mean', '_std'))}
         self.values = []
         for e in self.episodes:
@@ -184,7 +191,7 @@ class ACTDataset:
         if key not in self.cache:
             with h5py.File(self.episodes[episode]['path'], 'r') as f:
                 self.cache[key] = np.stack([decode_jpeg(f[f'observations/images/{name}'][key[1]])
-                                            for name in CAMERAS]).transpose(0, 3, 1, 2)
+                                            for name in self.cameras]).transpose(0, 3, 1, 2)
             if len(self.cache) > 16:
                 self.cache.popitem(last=False)
         self.cache.move_to_end(key)

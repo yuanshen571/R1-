@@ -15,6 +15,26 @@ ARM_SUFFIXES = ["shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wri
 HAND_SUFFIXES = ["thumb_cmc_pitch", "thumb_cmc_yaw", "index_mcp_pitch", "middle_mcp_pitch", "ring_mcp_pitch", "pinky_mcp_pitch"]
 FINGERS = ["palm", "thumb", "index", "middle", "ring", "pinky"]
 DEFAULT_TABLE_RGBA = [0.42, 0.28, 0.17, 1.0]
+CAMERA_NAMES = ["head", "left_wrist", "right_wrist"]
+
+
+def enabled_cameras(config):
+    """Virtual cameras compiled into the scene; task 009 compiles head only."""
+    cameras = config["cameras"]
+    enabled = list(cameras.get("enabled", CAMERA_NAMES))
+    if not enabled or len(set(enabled)) != len(enabled):
+        raise ValueError("Camera enable list must be non-empty and duplicate-free")
+    unknown = set(enabled)-set(CAMERA_NAMES)
+    if unknown:
+        raise ValueError(f"Unknown enabled cameras: {sorted(unknown)}")
+    if "head" not in enabled:
+        raise ValueError("The head preview camera is mandatory for every task profile")
+    for side in ("left", "right"):
+        if f"{side}_wrist" in enabled and "wrist_mounts" not in cameras and "wrist_pos_in_hand" not in cameras:
+            raise ValueError(f"Enabled {side} wrist camera requires an explicit mount")
+        if f"{side}_wrist" in enabled and "wrist_mounts" in cameras and side not in cameras["wrist_mounts"]:
+            raise ValueError(f"Enabled {side} wrist camera has no wrist_mounts entry")
+    return enabled
 
 
 def numbers(value):
@@ -106,14 +126,15 @@ def add_hand(scene, wrist, side, config, channels):
                 ctrlrange=fmt(limits), forcerange=fmt([-config["hands"]["force_limit"], config["hands"]["force_limit"]]))
         channels.append({"name": f"{side}_{suffix}", "joint": joint_name, "unit": "joint_fraction", "range": [0, 1], "joint_range_rad": limits})
     cameras = config['cameras']
-    if 'wrist_mounts' in cameras:
-        camera_mount = cameras['wrist_mounts'][side]
-    else:
-        # Preserve historical saved configs; replaying an old run must not
-        # silently replace its camera pose with the new photo-based estimate.
-        camera_mount = {'pos': cameras['wrist_pos_in_hand'], 'xyaxes': cameras['wrist_xyaxes']}
-    element(base, "camera", name=f"{side}_wrist_preview", pos=fmt(camera_mount['pos']),
-            xyaxes=fmt(camera_mount['xyaxes']), fovy=cameras["wrist_fovy"])
+    if f'{side}_wrist' in enabled_cameras(config):
+        if 'wrist_mounts' in cameras:
+            camera_mount = cameras['wrist_mounts'][side]
+        else:
+            # Preserve historical saved configs; replaying an old run must not
+            # silently replace its camera pose with the new photo-based estimate.
+            camera_mount = {'pos': cameras['wrist_pos_in_hand'], 'xyaxes': cameras['wrist_xyaxes']}
+        element(base, "camera", name=f"{side}_wrist_preview", pos=fmt(camera_mount['pos']),
+                xyaxes=fmt(camera_mount['xyaxes']), fovy=cameras["wrist_fovy"])
     # Allow interpenetration in the assembled thumb bearing, not arbitrary finger self collisions.
     element(scene.find("contact"), "exclude", body1=f"{prefix}_hand_base_link", body2=f"{prefix}_thumb_metacarpals")
     return robot
@@ -253,6 +274,7 @@ def build(config_path=ROOT / "configs/scene.yaml", output_dir=ROOT / "generated"
         # Exact historical pose for saved configurations, not the new default.
         head_axes = '0 -1 0 0.5 0 0.8660254'
     element(head, "camera", name="head_preview", pos=fmt(preview_pos), xyaxes=head_axes, fovy=config['cameras']['preview_fovy'])
+    enabled_cameras(config)  # fail early on an inconsistent enable list
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir/'scene.xml'
     ET.indent(scene)

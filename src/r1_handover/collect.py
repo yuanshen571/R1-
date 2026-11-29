@@ -118,6 +118,9 @@ def run_attempt(out, cfg, task, scene_cfg, fixed_home, offset, episode_id, expor
     try:
         with open(os.devnull, 'w') as log, redirect_stdout(log):
             scene = prepare(path, task, out)
+            compiled = scene.metadata['config']['cameras'].get('enabled', ['head', 'left_wrist', 'right_wrist'])
+            if list(cfg['cameras']) != list(compiled):
+                raise ValueError(f'Collection cameras {list(cfg["cameras"])} do not match compiled {compiled}')
             teacher = VisionTeacher(scene, task, out)
             teacher.run()
             passed = True
@@ -203,8 +206,11 @@ def validate_config(cfg):
         raise ValueError('Positive count and max_attempts >= count required')
     if (cfg['state_hz'], cfg['image_fps'], cfg['image_width'], cfg['image_height']) != (50, 25, 640, 480):
         raise ValueError('This schema requires 50 Hz states, 25 fps 640x480 images')
-    if list(cfg['cameras']) != ['head', 'left_wrist', 'right_wrist']:
-        raise ValueError('Exactly head, left_wrist, right_wrist cameras required')
+    if list(cfg['cameras']) not in (['head', 'left_wrist', 'right_wrist'], ['head']):
+        raise ValueError('Exactly head, left_wrist, right_wrist cameras, or the head-only task 009 view')
+    expected_views = {name: f'{name}_preview' for name in cfg['cameras']}
+    if dict(cfg['cameras']) != expected_views:
+        raise ValueError('Policy camera names must map one-to-one onto their preview cameras')
     if not 1 <= cfg['review_video_fps'] <= 60 or not 1 <= cfg['jpeg_quality'] <= 100:
         raise ValueError('Invalid video FPS or JPEG quality')
     if len(cfg['position_range_m']) != 2 or not all(0 < x <= .02 for x in cfg['position_range_m']):

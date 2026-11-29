@@ -1,4 +1,4 @@
-"""ACT adaptation: two RGB views, 11 actual joints -> Kx11 target commands.
+"""ACT adaptation: one or two RGB views, 11 actual joints -> Kx11 target commands.
 
 Architecture follows Zhao et al.'s ACT/DETR CVAE; implemented with current
 PyTorch. Source references and intentional differences: docs/ACT_TRAINING.md.
@@ -69,8 +69,10 @@ class DecoderLayer(nn.Module):
 class ACT(nn.Module):
     def __init__(self, cfg, pretrained=None):
         super().__init__()
-        if cfg['cameras'] != ['head', 'left_wrist'] or (cfg['state_dim'], cfg['action_dim']) != (11, 11):
-            raise ValueError('This release requires two views and 11 left-side channels')
+        self.cameras = list(cfg['cameras'])
+        if self.cameras not in (['head', 'left_wrist'], ['head']) or (cfg['state_dim'], cfg['action_dim']) != (11, 11):
+            raise ValueError('This release requires the head view alone or head+left_wrist, and 11 left-side channels')
+        self.n_cameras = len(self.cameras)
         self.cfg = dict(cfg)
         self.paper_aligned = cfg.get('model_revision', 'legacy_v1') == 'act_paper_v2'
         if cfg.get('model_revision', 'legacy_v1') not in ('legacy_v1', 'act_paper_v2'):
@@ -87,7 +89,7 @@ class ACT(nn.Module):
         self.z_proj = nn.Linear(z, d)
         self.extra_pos = nn.Embedding(2, d)  # z, qpos; no extra source token for a view ID
         # The author's model reuses each camera's 2D positions without a view ID.
-        self.camera_pos = None if self.paper_aligned else nn.Embedding(2, d)
+        self.camera_pos = None if self.paper_aligned else nn.Embedding(self.n_cameras, d)
         args = (d, cfg['heads'], cfg['feedforward_dim'], cfg['dropout'])
         if self.paper_aligned:
             encoder, decoder = EncoderLayer(*args), DecoderLayer(*args)
@@ -121,8 +123,8 @@ class ACT(nn.Module):
 
     def forward(self, qpos, images, actions=None, is_pad=None):
         b = qpos.shape[0]
-        if tuple(qpos.shape) != (b, 11) or tuple(images.shape) != (b, 2, 3, 480, 640):
-            raise ValueError('Expected [B,11] state and [B,2,3,480,640] RGB images')
+        if tuple(qpos.shape) != (b, 11) or tuple(images.shape) != (b, self.n_cameras, 3, 480, 640):
+            raise ValueError(f'Expected [B,11] state and [B,{self.n_cameras},3,480,640] RGB images')
         if actions is None:
             mu = logvar = None
             z = qpos.new_zeros((b, self.cfg['latent_dim']))
@@ -142,12 +144,12 @@ class ACT(nn.Module):
         _, d, h, w = features.shape
         if (h, w) != (15, 20):
             raise ValueError('Expected standard stride-32 ResNet output 15x20')
-        visual = features.flatten(2).transpose(1, 2).reshape(b, 2*h*w, d)
+        visual = features.flatten(2).transpose(1, 2).reshape(b, self.n_cameras*h*w, d)
         pos = image_position(h, w, d, images.device)
         if self.camera_pos is None:
-            pos = pos.repeat(2, 1)[None]
+            pos = pos.repeat(self.n_cameras, 1)[None]
         else:
-            pos = (pos[None]+self.camera_pos.weight[:, None]).reshape(1, 2*h*w, d)
+            pos = (pos[None]+self.camera_pos.weight[:, None]).reshape(1, self.n_cameras*h*w, d)
         source = torch.cat((self.z_proj(z)[:, None], self.state_proj(qpos)[:, None], visual), 1)
         source_pos = torch.cat((self.extra_pos.weight[None], pos), 1)
         self.last_source_shape = tuple(source.shape)

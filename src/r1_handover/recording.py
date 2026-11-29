@@ -72,9 +72,10 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
     completed = False
     try:
         observation_cameras = cfg.get('observation_cameras', ['head_preview', 'left_wrist_preview', 'right_wrist_preview'])
-        if len(observation_cameras) not in (2, 3):
-            raise ValueError('Review export supports two or three observation cameras')
-        sizes = [cfg['overview_size'], cfg['detail_size'], [1280, 480 if len(observation_cameras) == 2 else 960]]
+        if len(observation_cameras) not in (1, 2, 3):
+            raise ValueError('Review export supports one to three observation cameras')
+        observation_size = {1: [640, 480], 2: [1280, 480], 3: [1280, 960]}[len(observation_cameras)]
+        sizes = [cfg['overview_size'], cfg['detail_size'], observation_size]
         files = ['overview.mp4', cfg.get('detail_filename', 'handover_closeup.mp4'), 'observations.mp4']
         for name, size in zip(files, sizes, strict=True):
             writer = imageio_ffmpeg.write_frames(str(video_out/name), size, fps=fps,
@@ -123,6 +124,11 @@ def render_recording(scene, out, cfg, fps=None, video_out=None):
             for name in observation_cameras:
                 obs.update_scene(scene.data, camera=name)
                 tiles.append(labelled(obs.render(), [title, name+' / uncalibrated']))
+            if len(observation_cameras) == 1:
+                writers[2].send(tiles[0])
+                if n % max(1, fps*5) == 0:
+                    print(f'Video: {n}/{len(indices)} frames', flush=True)
+                continue
             if len(observation_cameras) == 2:
                 writers[2].send(np.concatenate(tiles, axis=1))
                 if n % max(1, fps*5) == 0:

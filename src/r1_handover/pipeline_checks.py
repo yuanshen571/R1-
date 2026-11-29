@@ -16,11 +16,13 @@ PROFILE = 'leftward_12cm_forward_wrist_v1'
 AUTHORIZATION = 'user_authorized_new_leftward_collection_and_training'
 TASK7_PROFILE = 'leftward_12cm_left_mount_rx_minus90_v2'
 TASK8_PROFILE = 'leftward_12cm_left_mount_rx_minus90_black_table_v1'
-ALIGNED_MOUNT_PROFILES = (TASK7_PROFILE, TASK8_PROFILE)
+TASK9_PROFILE = 'leftward_12cm_left_mount_rx_minus90_black_table_head_only_v1'
+ALIGNED_MOUNT_PROFILES = (TASK7_PROFILE, TASK8_PROFILE, TASK9_PROFILE)
 AUTHORIZATIONS = {
     PROFILE: AUTHORIZATION,
     TASK7_PROFILE: 'user_authorized_task007_new_mount_collection_and_training',
     TASK8_PROFILE: 'user_authorized_task008_black_table_collection_and_training',
+    TASK9_PROFILE: 'user_authorized_task009_head_only_black_table_collection_and_training',
 }
 TASK7_HOME = [0.07024459990097016, -0.13690956247487104, 0.3096396694507102,
               -0.10670696119567832, -1.4621298005810768]
@@ -42,15 +44,26 @@ def check_profile(task, scene, profile=PROFILE):
     cameras = scene['cameras']
     if cameras.get('head_pitch_down_deg') != 55:
         raise ValueError('Task 005 requires the updated 55-degree head preview')
-    wrist = cameras['wrist_mounts']['left']
-    x, y = np.asarray(wrist['xyaxes'], dtype=float).reshape(2, 3)
-    if (not np.allclose(wrist['pos'], [.03, -.012, -.012], atol=1e-10)
-            or not np.allclose(-np.cross(x, y), [0., 0., 1.], atol=1e-10)):
-        raise ValueError('Left wrist preview must use the corrected position and wrist-to-fingers optical axis')
+    enabled = list(cameras.get('enabled', ['head', 'left_wrist', 'right_wrist']))
+    if 'head' not in enabled:
+        raise ValueError('Every task profile requires the head preview camera')
+    if profile == TASK9_PROFILE:
+        if enabled != ['head']:
+            raise ValueError('Task 009 compiles the head preview only and must not define wrist cameras')
+        if 'left' in cameras.get('wrist_mounts', {}):
+            raise ValueError('Task 009 removes the left wrist camera; no left wrist mount may remain')
+    else:
+        if 'left_wrist' not in enabled:
+            raise ValueError('Only task 009 may drop the left wrist camera')
+        wrist = cameras['wrist_mounts']['left']
+        x, y = np.asarray(wrist['xyaxes'], dtype=float).reshape(2, 3)
+        if (not np.allclose(wrist['pos'], [.03, -.012, -.012], atol=1e-10)
+                or not np.allclose(-np.cross(x, y), [0., 0., 1.], atol=1e-10)):
+            raise ValueError('Left wrist preview must use the corrected position and wrist-to-fingers optical axis')
 
     if profile in ALIGNED_MOUNT_PROFILES:
         from scipy.spatial.transform import Rotation
-        label = 'Task 007' if profile == TASK7_PROFILE else 'Task 008'
+        label = {TASK7_PROFILE: 'Task 007', TASK8_PROFILE: 'Task 008', TASK9_PROFILE: 'Task 009'}[profile]
         mount = scene['hands']['left']
         expected_rotation = Rotation.from_euler('xyz', [-np.pi/2, 0., -np.pi/2]).as_matrix()
         if (not np.allclose(mount['pos'], [.075, 0., 0.], atol=1e-12, rtol=0)
@@ -63,21 +76,22 @@ def check_profile(task, scene, profile=PROFILE):
         if not np.array_equal(scene['hands']['home_left'], np.zeros(6)):
             raise ValueError(f'{label} starts with all six left-hand channels open')
         table_rgba = list(scene['table'].get('rgba', DEFAULT_TABLE_RGBA))
-        if profile == TASK8_PROFILE:
+        if profile in (TASK8_PROFILE, TASK9_PROFILE):
             if not np.allclose(table_rgba, TASK8_TABLE_RGBA, atol=1e-12, rtol=0):
-                raise ValueError('Task 008 requires the explicit black tabletop RGBA')
+                raise ValueError(f'{label} requires the explicit black tabletop RGBA')
         elif not np.allclose(table_rgba, DEFAULT_TABLE_RGBA, atol=1e-12, rtol=0):
-            raise ValueError('Task 007 keeps the historical brown tabletop; the black table belongs to task 008')
+            raise ValueError('Task 007 keeps the historical brown tabletop; the black table belongs to tasks 008/009')
 
 
 def check_training_profile(index, config):
     profile = config.get('expected_task_profile')
     if profile in ALIGNED_MOUNT_PROFILES:
-        label = 'Task 007' if profile == TASK7_PROFILE else 'Task 008'
+        label = {TASK7_PROFILE: 'Task 007', TASK8_PROFILE: 'Task 008', TASK9_PROFILE: 'Task 009'}[profile]
         if config.get('model_revision') != 'act_paper_v2':
             raise ValueError(f'{label} requires the successful paper-aligned ACT model revision')
-        if config.get('cameras') != ['head', 'left_wrist']:
-            raise ValueError(f'{label} is a two-view policy: head and left wrist only')
+        expected_views = ['head'] if profile == TASK9_PROFILE else ['head', 'left_wrist']
+        if config.get('cameras') != expected_views:
+            raise ValueError(f'{label} requires exactly the policy views {expected_views}')
     if config.get('model_revision') == 'act_paper_v2':
         required = dict(chunk_size=100, batch_size=8, learning_rate=1e-5, backbone_learning_rate=1e-5,
                         hidden_dim=512, heads=8, encoder_layers=4, decoder_layers=7, feedforward_dim=3200,
@@ -119,7 +133,7 @@ def read_preflight(path, cfg):
         raise ValueError('A successful, current nine-position preflight with matching range is required')
     if cfg.get('preflight_record_video') and not all(
             r.get('data_validated') and r.get('videos_completed') for r in report['probes']):
-        raise ValueError('Task 007 preflight requires all nine data/video audits')
+        raise ValueError('Task 007/008/009 preflight requires all nine data/video audits')
     return report, {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
