@@ -38,7 +38,7 @@ def main():
     check_profile(task, scene_cfg, TASK8_PROFILE)
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
-    scene = prepare(ROOT/cfg['scene_config'], task, out/'prepared')
+    scene = prepare(ROOT/cfg['scene_config'], task, out)
     model, data = scene.model, scene.data
     gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, 'table_top')
     rgba = [float(v) for v in model.geom_rgba[gid]]
