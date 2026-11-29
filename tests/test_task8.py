@@ -112,3 +112,8 @@ def compiled_tables(tmp_path_factory):
 def test_compiled_scene_uses_configured_table_colour(compiled_tables):
     np.testing.assert_allclose(compiled_tables['task7'], DEFAULT_TABLE_RGBA, atol=1e-12)
     np.testing.assert_allclose(compiled_tables['task8'], TASK8_TABLE_RGBA, atol=1e-6)
+
+
+def test_task8_module_is_runnable():
+    source = (ROOT/'src/r1_handover/task8.py').read_text()
+    assert 'if __name__ == "__main__":' in source

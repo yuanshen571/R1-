@@ -37,3 +37,7 @@ def main():
     print(f'Task008 center: {output}; passed={passed}; failure={result["failure"]}', flush=True)
     if not passed:
         raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()
