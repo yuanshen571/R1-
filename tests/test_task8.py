@@ -76,7 +76,7 @@ def test_task8_training_requires_two_views_and_the_same_algorithm():
     index = dict(task_profile=TASK8_PROFILE, simulation_task_config=config('motion'),
                  simulation_scene_config=config('scene'), sampling_region='disk', position_radius_m=.02)
     check_training_profile(index, cfg)
-    with pytest.raises(ValueError, match='two-view'):
+    with pytest.raises(ValueError, match='policy views'):
         check_training_profile(index, {**cfg, 'cameras': ['head']})
     with pytest.raises(ValueError, match='revision'):
         check_training_profile(index, {**cfg, 'model_revision': 'act_v1'})
@@ -116,4 +116,4 @@ def test_compiled_scene_uses_configured_table_colour(compiled_tables):
 
 def test_task8_module_is_runnable():
     source = (ROOT/'src/r1_handover/task8.py').read_text()
-    assert 'if __name__ == "__main__":' in source
+    assert "if __name__ ==" in source and "main()" in source

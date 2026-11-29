@@ -127,4 +127,5 @@ def test_task9_source_tokens_are_302_and_two_view_stays_602():
 
 
 def test_task9_module_is_runnable():
-    assert 'if __name__ == "__main__":' in (ROOT/'src/r1_handover/task9.py').read_text()
+    source = (ROOT/'src/r1_handover/task9.py').read_text()
+    assert "if __name__ ==" in source and "main()" in source

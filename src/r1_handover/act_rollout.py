@@ -106,9 +106,11 @@ def run(checkpoint_path, output_root, device='cuda', diagnostic_smoke=False, dur
     if checkpoint.get('format') != 'r1_act_checkpoint_v1':
         raise ValueError('Unsupported checkpoint')
     cfg = checkpoint['fingerprint']['config']
-    cameras = list(cfg['cameras'])
     if expected_task_profile is not None and cfg.get('expected_task_profile') != expected_task_profile:
         raise ValueError('Checkpoint task profile mismatch; use the new task-specific final.pt')
+    if cfg.get('cameras') not in (['head'], ['head', 'left_wrist']):
+        raise ValueError('Checkpoint must declare the head-only or head+left_wrist policy views')
+    cameras = list(cfg['cameras'])
     if checkpoint['fingerprint']['smoke_test'] and not diagnostic_smoke:
         raise ValueError('Smoke checkpoint cannot be presented as trained policy; explicit diagnostic mode required')
     from .collect import source_hashes

@@ -142,7 +142,7 @@ def test_loader_only_decodes_two_views_and_actual_state(tmp_path):
             v[0] = np.frombuffer(stream.getvalue(), np.uint8); v[1] = v[0]
         # Deliberately invalid right image: decoding it would fail.
         f.create_dataset('observations/images/right_wrist', data=[0, 0])
-    index = {'episodes': [{'path': str(file)}]}
+    index = {'cameras': ['head', 'left_wrist'], 'episodes': [{'path': str(file)}]}
     stats = statistics(index)
     data = ACTDataset(index, stats, 4)
     first, between, tail = data[0], data[1], data[2]
